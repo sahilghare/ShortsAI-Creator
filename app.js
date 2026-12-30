@@ -649,4 +649,8 @@ function saveProfile() {
   userProfile.bio = document.getElementById('profBio').value.trim();
   userProfile.youtube = document.getElementById('profYoutube').value.trim();
   userProfile.instagram = document.getElementById('profInstagram').value.trim();
-  localStorage.setItem('shortsai_profil
+    localStorage.setItem('shortsai_profile', JSON.stringify(userProfile));
+  loadProfileUI();
+  alert(getT().profSavedMsg);
+}
+
