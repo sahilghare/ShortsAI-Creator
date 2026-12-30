@@ -160,17 +160,26 @@
         </button>
       </div>
 
-      <!-- साफ आउटपुट बॉक्स -->
+      <!-- साफ आउटपुट बॉक्स (वॉइस माइक बटन के साथ) -->
       <div id="scriptOutputBox" class="card glass hidden">
         <div class="card-header">
           <h3 class="accent-text">तैयार स्क्रिप्ट</h3>
-          <button onclick="copyScript()" class="small-btn">सब कॉपी करें</button>
+          <div class="header-actions">
+            <button id="speakBtn" onclick="toggleSpeakScript()" class="voice-btn" aria-label="Listen Script">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4M8 23h8"/>
+              </svg>
+              <span id="speakBtnText">सुनें</span>
+            </button>
+            <button onclick="copyScript()" class="small-btn">कॉपी करें</button>
+          </div>
         </div>
         <div id="scriptSections" class="sections-container"></div>
       </div>
     </section>
 
-    <!-- टैब 2: Live Trends Radar (India / Global + Category Filter) -->
+    <!-- टैब 2: Live Trends Radar -->
     <section id="tab-trends" class="tab-panel hidden">
       <div class="section-header">
         <h2>Live Trends Radar</h2>
