@@ -139,14 +139,23 @@ window.addEventListener('DOMContentLoaded', async () => {
   if (typeof fetchLiveTrends === 'function') fetchLiveTrends();
   if ('speechSynthesis' in window) window.speechSynthesis.getVoices();
 
+  // 1. पहले मौजूदा सेशन चेक करें
   const { data: { session } } = await sb.auth.getSession();
   if (session?.user) {
     currentUser = session.user;
+    document.getElementById('loginScreen')?.classList.add('hidden');
     await syncUserFromSupabase();
   }
+
+  // 2. लॉगिन या लॉगआउट होने पर तुरंत अपडेट करें
   sb.auth.onAuthStateChange(async (_event, session) => {
     currentUser = session?.user || null;
-    if (currentUser) await syncUserFromSupabase();
+    if (currentUser) {
+      document.getElementById('loginScreen')?.classList.add('hidden');
+      await syncUserFromSupabase();
+    } else {
+      document.getElementById('loginScreen')?.classList.remove('hidden');
+    }
   });
 
   if (typeof loadCommunityMessages === 'function') await loadCommunityMessages();
@@ -184,7 +193,7 @@ async function logoutUser() {
   await sb.auth.signOut();
   currentUser = null;
   toggleMenu();
-  document.getElementById('loginScreen').classList.remove('hidden');
+  document.getElementById('loginScreen')?.classList.remove('hidden');
 }
 
 function saveAppLanguage() {
@@ -221,12 +230,13 @@ function applyLanguageUI() {
   }
   const speakTxt = document.getElementById('speakBtnText');
   if (speakTxt) speakTxt.innerText = isSpeaking ? t.stopBtn : t.listenBtn;
-  document.getElementById('headerSubtitle').innerText = t['sub_' + currentTab] || 'ShortsAI Creator';
+  const sub = document.getElementById('headerSubtitle');
+  if (sub) sub.innerText = t['sub_' + currentTab] || 'ShortsAI Creator';
 }
 
 function toggleMenu() {
-  document.getElementById('sideDrawer').classList.toggle('open');
-  document.getElementById('drawerOverlay').classList.toggle('hidden');
+  document.getElementById('sideDrawer')?.classList.toggle('open');
+  document.getElementById('drawerOverlay')?.classList.toggle('hidden');
 }
 
 function switchTab(tab) {
@@ -242,7 +252,8 @@ function switchTab(tab) {
   const activeNav = document.getElementById('nav-' + tab);
   if (activePanel) activePanel.classList.remove('hidden');
   if (activeNav) activeNav.classList.add('active');
-  document.getElementById('headerSubtitle').innerText = getT()['sub_' + tab] || 'ShortsAI Creator';
+  const sub = document.getElementById('headerSubtitle');
+  if (sub) sub.innerText = getT()['sub_' + tab] || 'ShortsAI Creator';
   if (tab === 'messages' && typeof renderDmList === 'function') renderDmList();
 }
 
@@ -366,16 +377,23 @@ function toggleSpeakScript() {
   const v = voices.find(x => x.lang === targetLang) || voices.find(x => x.lang.startsWith(targetLang.split('-')[0])) || voices[0];
   if (v) { utter.voice = v; utter.lang = v.lang; } else utter.lang = targetLang;
   utter.rate = 0.96; utter.pitch = 1.02;
-  utter.onstart = () => { isSpeaking = true; document.getElementById('speakBtn').classList.add('speaking'); document.getElementById('speakBtnText').innerText = getT().stopBtn; };
-  utter.onend = () => stopSpeaking(); utter.onerror = () => stopSpeaking();
+  utter.onstart = () => {
+    isSpeaking = true;
+    document.getElementById('speakBtn')?.classList.add('speaking');
+    const txt = document.getElementById('speakBtnText');
+    if (txt) txt.innerText = getT().stopBtn;
+  };
+  utter.onend = () => stopSpeaking();
+  utter.onerror = () => stopSpeaking();
   window.speechSynthesis.speak(utter);
 }
 
 function stopSpeaking() {
   if ('speechSynthesis' in window) window.speechSynthesis.cancel();
   isSpeaking = false;
-  const btn = document.getElementById('speakBtn'); const txt = document.getElementById('speakBtnText');
-  if (btn) btn.classList.remove('speaking'); if (txt) txt.innerText = getT().listenBtn;
+  document.getElementById('speakBtn')?.classList.remove('speaking');
+  const txt = document.getElementById('speakBtnText');
+  if (txt) txt.innerText = getT().listenBtn;
 }
 function renderHistory() {
   const box = document.getElementById('historyList');
