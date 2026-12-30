@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>ShortsAI Creator</title>
   <link rel="stylesheet" href="style.css" />
-  <!-- Supabase JS CDN (रियल लॉगिन और लाइव कम्युनिटी चैट के लिए) -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
@@ -25,7 +24,7 @@
     </div>
   </div>
 
-  <!-- साइड मेनू (Navigation Drawer) -->
+  <!-- साइड मेनू -->
   <div id="drawerOverlay" class="drawer-overlay hidden" onclick="toggleMenu()"></div>
   <aside id="sideDrawer" class="side-drawer">
     <div>
@@ -56,6 +55,10 @@
         <button onclick="switchTab('history'); toggleMenu()">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
           Saved History
+        </button>
+        <button onclick="switchTab('profile'); toggleMenu()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+          My Profile
         </button>
       </nav>
 
@@ -89,7 +92,7 @@
         <p id="headerSubtitle" class="header-sub">AI Script, SEO & Hook Studio</p>
       </div>
     </div>
-    <button onclick="toggleMenu()" id="headerAvatar" class="avatar-btn">SG</button>
+    <button onclick="switchTab('profile')" id="headerAvatar" class="avatar-btn">SG</button>
   </header>
 
   <!-- मुख्य कंटेनर -->
@@ -97,7 +100,6 @@
 
     <!-- टैब 1: AI Script Generator -->
     <section id="tab-home" class="tab-panel">
-      <!-- YouTube / Instagram प्लेटफॉर्म सेलेक्टर -->
       <div class="platform-grid">
         <button id="btn-youtube" onclick="selectPlatform('YouTube Shorts')" class="platform-btn active-yt">
           <svg viewBox="0 0 24 24" width="22" height="22" fill="#ff0050"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2C0 8.1 0 12 0 12s0 3.9.5 5.8a3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1c.5-1.9.5-5.8.5-5.8s0-3.9-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>
@@ -109,7 +111,6 @@
         </button>
       </div>
 
-      <!-- जनरेटर कार्ड -->
       <div class="card glass neon-glow">
         <label class="field-label">वीडियो का टॉपिक लिखें</label>
         <input id="topicInput" type="text" class="input-field" placeholder="उदाहरण: Top 3 Hidden Android Settings" />
@@ -159,13 +160,13 @@
         </button>
       </div>
 
-      <!-- आउटपुट बॉक्स (ChatGPT जैसा बड़ा रीडेबल टेक्स्ट) -->
+      <!-- साफ और बिना स्टार्स वाला आउटपुट बॉक्स -->
       <div id="scriptOutputBox" class="card glass hidden">
         <div class="card-header">
           <h3 class="accent-text">तैयार स्क्रिप्ट</h3>
-          <button onclick="copyScript()" class="small-btn">कॉपी करें</button>
+          <button onclick="copyScript()" class="small-btn">सब कॉपी करें</button>
         </div>
-        <div id="scriptOutputText" class="output-text"></div>
+        <div id="scriptSections" class="sections-container"></div>
       </div>
     </section>
 
@@ -234,9 +235,34 @@
       </div>
     </section>
 
+    <!-- टैब 5: Creator Profile Builder -->
+    <section id="tab-profile" class="tab-panel hidden">
+      <div class="card glass profile-card">
+        <div class="profile-avatar-wrap">
+          <div id="profileBigAvatar" class="profile-big-avatar">SG</div>
+          <label for="profilePicInput" class="upload-pic-btn">फोटो चुनें</label>
+          <input id="profilePicInput" type="file" accept="image/*" class="hidden" onchange="handleAvatarUpload(event)" />
+        </div>
+
+        <label class="field-label">आपका नाम (Display Name)</label>
+        <input id="profName" type="text" class="input-field" placeholder="उदाहरण: Sahil Ghare" />
+
+        <label class="field-label">छोटा बायो (Bio)</label>
+        <textarea id="profBio" class="input-field" rows="3" placeholder="अपने बारे में या अपने चैनल के बारे में लिखें..."></textarea>
+
+        <label class="field-label">YouTube चैनल लिंक</label>
+        <input id="profYoutube" type="url" class="input-field" placeholder="https://youtube.com/@yourchannel" />
+
+        <label class="field-label">Instagram लिंक</label>
+        <input id="profInstagram" type="url" class="input-field" placeholder="https://instagram.com/yourusername" />
+
+        <button onclick="saveProfile()" class="primary-btn">प्रोफाइल सेव करें</button>
+      </div>
+    </section>
+
   </main>
 
-  <!-- बॉटम नेविगेशन बार (Real SVG Icons) -->
+  <!-- 5-टैब बॉटम नेविगेशन बार -->
   <nav class="bottom-nav glass">
     <button onclick="switchTab('home')" id="nav-home" class="nav-item active">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9.5z"/></svg>
@@ -253,6 +279,10 @@
     <button onclick="switchTab('history')" id="nav-history" class="nav-item">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 7v5l3 3"/></svg>
       <span>History</span>
+    </button>
+    <button onclick="switchTab('profile')" id="nav-profile" class="nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path stroke-linecap="round" d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+      <span>Profile</span>
     </button>
   </nav>
 
