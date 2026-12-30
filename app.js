@@ -570,4 +570,8 @@ function saveProfile() {
   userProfile.name = document.getElementById('profName').value.trim() || 'Creator';
   userProfile.bio = document.getElementById('profBio').value.trim();
   userProfile.youtube = document.getElementById('profYoutube').value.trim();
-  
+  userProfile.instagram = document.getElementById('profInstagram').value.trim();
+  localStorage.setItem('shortsai_profile', JSON.stringify(userProfile));
+  loadProfileUI();
+  alert('प्रोफाइल सेव हो गई!');
+}
