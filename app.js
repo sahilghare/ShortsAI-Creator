@@ -1,3 +1,8 @@
+const SUPABASE_URL = 'https://sszjztgladkxyyxnutxh.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_-MlIavtSCDopQuRGSAbDqA_i4q1E1I8';
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+let currentUser = null;
 let selectedPlatform = 'YouTube Shorts';
 let currentLang = localStorage.getItem('shortsai_lang') || 'English';
 let lastRawText = '';
@@ -11,17 +16,7 @@ let currentTab = 'home';
 const savedHistory = JSON.parse(localStorage.getItem('shortsai_history') || '[]');
 const userProfile = JSON.parse(localStorage.getItem('shortsai_profile') || '{"name":"Sahil Ghare","bio":"","youtube":"","instagram":"","avatar":""}');
 const dmMessages = JSON.parse(localStorage.getItem('shortsai_dms') || '{}');
-
-const CREATOR_DIRECTORY = {
-  ritu_gaming: {
-    id: 'ritu_gaming',
-    name: 'Ritu Gaming',
-    bio: 'Free Fire Shorts & Live Gaming Creator. Daily tips and custom rooms!',
-    youtube: 'https://youtube.com/@Ritu6Million',
-    instagram: 'https://instagram.com/ritugaming',
-    avatar: ''
-  }
-};
+const CREATOR_DIRECTORY = {};
 
 const UI_TEXT = {
   English: {
@@ -123,99 +118,66 @@ const UI_TEXT = {
     sub_home: 'استوديو السكريبت والسيو', sub_trends: 'ترندات يوتيوب والعالم',
     sub_community: 'دردشة مجتمع الصناع', sub_messages: 'الرسائل الخاصة',
     sub_history: 'السجل المحفوظ', sub_profile: 'بناء الملف الشخصي'
-  },
-  Gujarati: {
-    langLabel: 'ભાષા', saveLangBtn: 'ભાષા સેવ કરો', langSavedMsg: 'ભાષા સેવ થઈ!',
-    topicLabel: 'વિડિયોનો ટોપિક લખો', genBtn: 'વાયરલ Script, SEO & Tags બનાવો',
-    readyScript: 'તૈયાર સ્ક્રિપ્ટ', listenBtn: 'સાંભળો', stopBtn: 'રોકો', copyBtn: 'કોપી કરો',
-    trendsTitle: 'લાઇવ ટ્રેન્ડ્સ રડાર', regionLabel: 'તમારો દેશ પસંદ કરો', trendCatLabel: 'કેટેગરી પસંદ કરો',
-    trendBtn: 'આ ટોપિક પર સ્ક્રિપ્ટ લખો', saveProfBtn: 'પ્રોફાઇલ સેવ કરો', dmBtn: 'પર્સનલ મેસેજ કરો'
-  },
-  Punjabi: {
-    langLabel: 'ਭਾਸ਼ਾ', saveLangBtn: 'ਭਾਸ਼ਾ ਸੇਵ ਕਰੋ', langSavedMsg: 'ਭਾਸ਼ਾ ਸੇਵ ਹੋ ਗਈ!',
-    topicLabel: 'ਵੀਡੀਓ ਦਾ ਟੋਪਿਕ ਲਿਖੋ', genBtn: 'ਵਾਇਰਲ Script, SEO & Tags ਬਣਾਓ',
-    readyScript: 'ਤਿਆਰ ਸਕ੍ਰਿਪਟ', listenBtn: 'ਸੁਣੋ', stopBtn: 'ਰੋਕੋ', copyBtn: 'ਕਾਪੀ ਕਰੋ',
-    trendsTitle: 'ਲਾਈਵ ਟ੍ਰੈਂਡਸ ਰਡਾਰ', regionLabel: 'ਆਪਣਾ ਦੇਸ਼ ਚੁਣੋ', trendCatLabel: 'ਕੈਟੇਗਰੀ ਚੁਣੋ',
-    trendBtn: 'ਇਸ ਟੋਪਿਕ ਤੇ ਸਕ੍ਰਿਪਟ ਲਿਖੋ', saveProfBtn: 'ਪ੍ਰੋਫਾਈਲ ਸੇਵ ਕਰੋ', dmBtn: 'ਪਰਸਨਲ ਮੈਸੇਜ ਕਰੋ'
-  },
-  Bengali: {
-    langLabel: 'ভাষা', saveLangBtn: 'ভাষা সেভ করুন', langSavedMsg: 'ভাষা সেভ হয়েছে!',
-    topicLabel: 'ভিডিওর টপিক লিখুন', genBtn: 'ভাইরাল Script, SEO & Tags তৈরি করুন',
-    readyScript: 'তৈরি স্ক্রিপ্ট', listenBtn: 'শুনুন', stopBtn: 'থামুন', copyBtn: 'কপি করুন',
-    trendsTitle: 'লাইভ ট্রেন্ডস রাডার', regionLabel: 'আপনার দেশ নির্বাচন করুন', trendCatLabel: 'ক্যাটাগরি নির্বাচন করুন',
-    trendBtn: 'এই টপিকে স্ক্রিপ্ট লিখুন', saveProfBtn: 'প্রোফাইল সেভ করুন', dmBtn: 'পার্সোনাল মেসেজ করুন'
-  },
-  Tamil: {
-    langLabel: 'மொழி', saveLangBtn: 'மொழியைச் சேமி', langSavedMsg: 'மொழி சேமிக்கப்பட்டது!',
-    topicLabel: 'வீடியோ தலைப்பை உள்ளிடவும்', genBtn: 'வைரல் Script, SEO & Tags உருவாக்கு',
-    readyScript: 'தயார் ஸ்கிரிப்ட்', listenBtn: 'கேள்', stopBtn: 'நிறுத்து', copyBtn: 'நகலெடு',
-    trendsTitle: 'நேரடி டிரெண்ட்ஸ்', regionLabel: 'உங்கள் நாட்டைத் தேர்ந்தெடுக்கவும்', trendCatLabel: 'வகையைத் தேர்ந்தெடுக்கவும்',
-    trendBtn: 'இந்தத் தலைப்பில் ஸ்கிரிப்ட் எழுது', saveProfBtn: 'சுயவிவரத்தைச் சேமி', dmBtn: 'தனிப்பட்ட செய்தி அனுப்பு'
-  },
-  Telugu: {
-    langLabel: 'భాష', saveLangBtn: 'భాషను సేవ్ చేయండి', langSavedMsg: 'భాష సేవ్ చేయబడింది!',
-    topicLabel: 'వీడియో టాపిక్ రాయండి', genBtn: 'వైరల్ Script, SEO & Tags రూపొందించండి',
-    readyScript: 'సిద్ధమైన స్క్రిప్ట్', listenBtn: 'వినండి', stopBtn: 'ఆపండి', copyBtn: 'కాపీ చేయండి',
-    trendsTitle: 'లైవ్ ట్రెండ్స్', regionLabel: 'మీ దేశాన్ని ఎంచుకోండి', trendCatLabel: 'వర్గాన్ని ఎంచుకోండి',
-    trendBtn: 'ఈ టాపిక్‌పై స్క్రిప్ట్ రాయండి', saveProfBtn: 'ప్రొఫైల్ సేవ్ చేయండి', dmBtn: 'పర్సనల్ మెసేజ్ పంపండి'
-  },
-  Kannada: {
-    langLabel: 'ಭಾಷೆ', saveLangBtn: 'ಭಾಷೆ ಉಳಿಸಿ', langSavedMsg: 'ಭಾಷೆ ಉಳಿಸಲಾಗಿದೆ!',
-    topicLabel: 'ವೀಡಿಯೊ ವಿಷಯವನ್ನು ನಮೂದಿಸಿ', genBtn: 'ವೈರಲ್ Script, SEO & Tags ರಚಿಸಿ',
-    readyScript: 'ಸಿದ್ಧ ಸ್ಕ್ರಿಪ್ಟ್', listenBtn: 'ಆಲಿಸಿ', stopBtn: 'ನಿಲ್ಲಿಸಿ', copyBtn: 'ಕಾಪಿ ಮಾಡಿ',
-    trendsTitle: 'ಲೈವ್ ಟ್ರೆಂಡ್ಸ್', regionLabel: 'ನಿಮ್ಮ ದೇಶವನ್ನು ಆಯ್ಕೆಮಾಡಿ', trendCatLabel: 'ವರ್ಗವನ್ನು ಆಯ್ಕೆಮಾಡಿ',
-    trendBtn: 'ಈ ವಿಷಯದ ಮೇಲೆ ಸ್ಕ್ರಿಪ್ಟ್ ಬರೆಯಿರಿ', saveProfBtn: 'ಪ್ರೊಫೈಲ್ ಉಳಿಸಿ', dmBtn: 'ವೈಯಕ್ತಿಕ ಸಂದೇಶ ಕಳುಹಿಸಿ'
-  },
-  Malayalam: {
-    langLabel: 'ഭാഷ', saveLangBtn: 'ഭാഷ സംരക്ഷിക്കുക', langSavedMsg: 'ഭാഷ സംരക്ഷിച്ചു!',
-    topicLabel: 'വീഡിയോ വിഷയം നൽകുക', genBtn: 'വൈറൽ Script, SEO & Tags ഉണ്ടാക്കുക',
-    readyScript: 'തയ്യാറായ സ്ക്രിപ്റ്റ്', listenBtn: 'കേൾക്കുക', stopBtn: 'നിർത്തുക', copyBtn: 'പകർത്തുക',
-    trendsTitle: 'ലൈവ് ട്രെൻഡ്‌സ്', regionLabel: 'നിങ്ങളുടെ രാജ്യം തിരഞ്ഞെടുക്കുക', trendCatLabel: 'വിഭാഗം തിരഞ്ഞെടുക്കുക',
-    trendBtn: 'ഈ വിഷയത്തിൽ സ്ക്രിപ്റ്റ് എഴുതുക', saveProfBtn: 'പ്രൊഫൈൽ സംരക്ഷിക്കുക', dmBtn: 'പേഴ്സണൽ മെസ്സേജ് അയക്കുക'
-  },
-  Spanish: {
-    langLabel: 'Idioma', saveLangBtn: 'Guardar idioma', langSavedMsg: '¡Idioma guardado!',
-    topicLabel: 'Escribe el tema del video', genBtn: 'Generar Guion Viral, SEO y Tags',
-    readyScript: 'Guion Listo', listenBtn: 'Escuchar', stopBtn: 'Detener', copyBtn: 'Copiar Todo',
-    trendsTitle: 'Tendencias en Vivo', regionLabel: 'Selecciona tu país', trendCatLabel: 'Selecciona categoría',
-    trendBtn: 'Escribir guion sobre esto', saveProfBtn: 'Guardar Perfil', dmBtn: 'Enviar Mensaje Privado'
-  },
-  French: {
-    langLabel: 'Langue', saveLangBtn: 'Enregistrer la langue', langSavedMsg: 'Langue enregistrée !',
-    topicLabel: 'Entrez le sujet de la vidéo', genBtn: 'Générer Script Viral, SEO & Tags',
-    readyScript: 'Script Prêt', listenBtn: 'Écouter', stopBtn: 'Arrêter', copyBtn: 'Tout Copier',
-    trendsTitle: 'Tendances en Direct', regionLabel: 'Sélectionnez votre pays', trendCatLabel: 'Catégorie',
-    trendBtn: 'Écrire un script sur ce sujet', saveProfBtn: 'Enregistrer le profil', dmBtn: 'Envoyer un message'
-  },
-  German: {
-    langLabel: 'Sprache', saveLangBtn: 'Sprache speichern', langSavedMsg: 'Sprache gespeichert!',
-    topicLabel: 'Videothema eingeben', genBtn: 'Virales Skript, SEO & Tags erstellen',
-    readyScript: 'Fertiges Skript', listenBtn: 'Anhören', stopBtn: 'Stopp', copyBtn: 'Kopieren',
-    trendsTitle: 'Live-Trends Radar', regionLabel: 'Land auswählen', trendCatLabel: 'Kategorie auswählen',
-    trendBtn: 'Skript zu diesem Thema', saveProfBtn: 'Profil speichern', dmBtn: 'Nachricht senden'
-  },
-  Japanese: {
-    langLabel: '言語', saveLangBtn: '言語を保存', langSavedMsg: '言語を保存しました！',
-    topicLabel: '動画のトピックを入力', genBtn: 'バイラル台本・SEO・タグを生成',
-    readyScript: '完成した台本', listenBtn: '聞く', stopBtn: '停止', copyBtn: 'すべてコピー',
-    trendsTitle: 'ライブトレンド', regionLabel: '国・地域を選択', trendCatLabel: 'カテゴリーを選択',
-    trendBtn: 'このテーマで台本を書く', saveProfBtn: 'プロフィールを保存', dmBtn: 'メッセージを送る'
   }
 };
 
 function getT() {
   return Object.assign({}, UI_TEXT.English, UI_TEXT[currentLang] || {});
 }
-window.addEventListener('DOMContentLoaded', () => {
+
+window.addEventListener('DOMContentLoaded', async () => {
   const regSel = document.getElementById('trendRegionSelect');
   if (regSel) regSel.value = currentTrendRegion;
   applyLanguageUI();
   renderHistory();
   loadProfileUI();
   fetchLiveTrends();
-  renderDmList();
   if ('speechSynthesis' in window) window.speechSynthesis.getVoices();
+
+  const { data: { session } } = await sb.auth.getSession();
+  if (session?.user) {
+    currentUser = session.user;
+    await syncUserFromSupabase();
+  }
+  sb.auth.onAuthStateChange(async (_event, session) => {
+    currentUser = session?.user || null;
+    if (currentUser) await syncUserFromSupabase();
+  });
+
+  await loadCommunityMessages();
+  subscribeRealtime();
 });
+
+async function syncUserFromSupabase() {
+  if (!currentUser) return;
+  const { data } = await sb.from('profiles').select('*').eq('id', currentUser.id).single();
+  if (data) {
+    userProfile.name = data.display_name || userProfile.name;
+    userProfile.bio = data.bio || userProfile.bio;
+    userProfile.youtube = data.youtube_url || userProfile.youtube;
+    userProfile.instagram = data.instagram_url || userProfile.instagram;
+    userProfile.avatar = data.avatar_url || userProfile.avatar;
+    localStorage.setItem('shortsai_profile', JSON.stringify(userProfile));
+    loadProfileUI();
+  }
+  await loadProfilesDirectory();
+  await loadDirectMessages();
+}
+
+async function signInWithGoogle() {
+  const { error } = await sb.auth.signInWithOAuth({
+    provider: 'google',
+    options: { redirectTo: window.location.origin }
+  });
+  if (error) alert('Login error: ' + error.message);
+}
+
+async function logoutUser() {
+  await sb.auth.signOut();
+  currentUser = null;
+  toggleMenu();
+  document.getElementById('loginScreen').classList.remove('hidden');
+}
 
 function saveAppLanguage() {
   const sel = document.getElementById('globalLang');
@@ -231,31 +193,24 @@ function applyLanguageUI() {
   const t = getT();
   const sel = document.getElementById('globalLang');
   if (sel) sel.value = currentLang;
-
   document.documentElement.dir = (currentLang === 'Arabic') ? 'rtl' : 'ltr';
   document.documentElement.lang = (currentLang === 'Arabic') ? 'ar' : 'en';
-
   document.querySelectorAll('[data-i18n]').forEach((el) => {
     const key = el.getAttribute('data-i18n');
     if (t[key]) el.innerText = t[key];
   });
-
   const topicInput = document.getElementById('topicInput');
   if (topicInput) topicInput.placeholder = t.topicPlaceholder;
-
   const chatInput = document.getElementById('chatInput');
   if (chatInput && !currentDmCreatorId) chatInput.placeholder = t.chatPlaceholder;
-
   const chatTitle = document.getElementById('chatHeaderTitle');
   const chatSub = document.getElementById('chatHeaderSub');
   if (chatTitle && !currentDmCreatorId) chatTitle.innerText = t.commTitle;
   if (chatSub && !currentDmCreatorId) chatSub.innerText = t.commSub;
-
   const genBtn = document.getElementById('genBtn');
   if (genBtn && !genBtn.disabled) {
     genBtn.innerHTML = `<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg> ${t.genBtn}`;
   }
-
   const speakTxt = document.getElementById('speakBtnText');
   if (speakTxt) speakTxt.innerText = isSpeaking ? t.stopBtn : t.listenBtn;
   document.getElementById('headerSubtitle').innerText = t['sub_' + currentTab] || 'ShortsAI Creator';
@@ -301,10 +256,6 @@ function useTopic(topic, category) {
   }
   switchTab('home');
 }
-
-function signInWithGoogle() { document.getElementById('loginScreen').classList.add('hidden'); }
-function logoutUser() { toggleMenu(); document.getElementById('loginScreen').classList.remove('hidden'); }
-
 function cleanMarkdown(text) {
   return text.replace(/\*\*/g, '').replace(/\*/g, '').replace(/^#{1,6}\s*/gm, '').replace(/^-{3,}$/gm, '').replace(/\n{3,}/g, '\n\n').trim();
 }
@@ -313,7 +264,6 @@ function renderFormattedSections(rawText) {
   const container = document.getElementById('scriptSections');
   const parts = rawText.split(/===([A-Z\s]+)===/g);
   let speakBuffer = [];
-
   if (parts.length > 2) {
     let html = '';
     for (let i = 1; i < parts.length; i += 2) {
@@ -340,12 +290,10 @@ async function generateScript() {
   const duration = document.getElementById('durationSelect').value;
   const category = document.getElementById('categorySelect').value;
   const t = getT();
-
   if (!topic) return alert(t.topicLabel);
 
   const btn = document.getElementById('genBtn');
-  btn.disabled = true;
-  btn.innerText = t.genLoading;
+  btn.disabled = true; btn.innerText = t.genLoading;
 
   const prompt = `You are a viral ${selectedPlatform} scriptwriter and SEO expert.
 Topic: "${topic}"
@@ -355,25 +303,19 @@ Duration: ${duration}
 Language: ${currentLang} (Write EVERYTHING strictly in ${currentLang})
 
 STRICT RULES:
-- Do NOT write any visual cues, camera directions, timing labels (like 0-3s), "(Screen: ...)", "Text on screen:", or "Voiceover:".
-- Do NOT use any markdown symbols like ###, **, *, or --- anywhere.
-- Write ONLY clean, direct, natural spoken text ready to read straight from the screen.
-- Follow this EXACT order and use ONLY these section markers:
-
+- Do NOT write any visual cues, camera directions, timing labels, or "Voiceover:".
+- Do NOT use markdown symbols like ###, **, *, or --- anywhere.
+- Follow this EXACT order:
 ===HOOK===
-(Write 2 punchy opening hook lines)
-
+(2 punchy opening hook lines)
 ===SCRIPT===
-(Write the complete, direct spoken ${duration} script in clean paragraphs)
-
+(Complete direct spoken ${duration} script)
 ===TITLES===
-(Write 2 clickable titles)
-
+(2 clickable titles)
 ===SEO KEYWORDS===
-(Write comma-separated SEO keywords)
-
+(Comma-separated SEO keywords)
 ===HASHTAGS===
-(Write 8 hashtags for ${selectedPlatform})`;
+(8 hashtags for ${selectedPlatform})`;
 
   let resultText = '';
   try {
@@ -381,87 +323,59 @@ STRICT RULES:
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ message: prompt })
     });
-    if (res.ok) {
-      const data = await res.json();
-      resultText = data.reply || data.text || '';
-    }
+    if (res.ok) { const data = await res.json(); resultText = data.reply || data.text || ''; }
   } catch (e) {}
 
   if (!resultText) resultText = 'Error: Server did not respond. Please try again.';
-
   lastRawText = cleanMarkdown(resultText.replace(/===/g, '\n'));
   renderFormattedSections(resultText);
-
   const outBox = document.getElementById('scriptOutputBox');
-  outBox.classList.remove('hidden');
-  outBox.scrollIntoView({ behavior: 'smooth' });
+  outBox.classList.remove('hidden'); outBox.scrollIntoView({ behavior: 'smooth' });
 
   savedHistory.unshift({ topic, platform: selectedPlatform, category, duration, text: lastRawText });
   localStorage.setItem('shortsai_history', JSON.stringify(savedHistory.slice(0, 30)));
   renderHistory();
-
   btn.disabled = false;
   btn.innerHTML = `<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg> ${t.genBtn}`;
 }
 
 function toggleSpeakScript() {
-  if (!('speechSynthesis' in window)) return alert('Voice feature not supported in this browser.');
+  if (!('speechSynthesis' in window)) return alert('Voice feature not supported.');
   if (isSpeaking) { stopSpeaking(); return; }
-
   const textToRead = (lastSpokenScript || lastRawText || '').trim();
   if (!textToRead) return;
-
   const VOICE_LANG_MAP = {
     English: 'en-US', Hinglish: 'en-IN', Hindi: 'hi-IN', Marathi: 'mr-IN',
     Gujarati: 'gu-IN', Punjabi: 'pa-IN', Bengali: 'bn-IN', Tamil: 'ta-IN',
     Telugu: 'te-IN', Kannada: 'kn-IN', Malayalam: 'ml-IN', Spanish: 'es-ES',
     Arabic: 'ar-SA', French: 'fr-FR', German: 'de-DE', Japanese: 'ja-JP'
   };
-
   window.speechSynthesis.cancel();
   const utter = new SpeechSynthesisUtterance(textToRead);
   const voices = window.speechSynthesis.getVoices();
   const targetLang = VOICE_LANG_MAP[currentLang] || 'en-US';
-  const preferredVoice = voices.find(v => v.lang === targetLang) || voices.find(v => v.lang.startsWith(targetLang.split('-')[0])) || voices[0];
-
-  if (preferredVoice) { utter.voice = preferredVoice; utter.lang = preferredVoice.lang; }
-  else utter.lang = targetLang;
+  const v = voices.find(x => x.lang === targetLang) || voices.find(x => x.lang.startsWith(targetLang.split('-')[0])) || voices[0];
+  if (v) { utter.voice = v; utter.lang = v.lang; } else utter.lang = targetLang;
   utter.rate = 0.96; utter.pitch = 1.02;
-
-  utter.onstart = () => {
-    isSpeaking = true;
-    document.getElementById('speakBtn').classList.add('speaking');
-    document.getElementById('speakBtnText').innerText = getT().stopBtn;
-  };
-  utter.onend = () => stopSpeaking();
-  utter.onerror = () => stopSpeaking();
+  utter.onstart = () => { isSpeaking = true; document.getElementById('speakBtn').classList.add('speaking'); document.getElementById('speakBtnText').innerText = getT().stopBtn; };
+  utter.onend = () => stopSpeaking(); utter.onerror = () => stopSpeaking();
   window.speechSynthesis.speak(utter);
 }
 
 function stopSpeaking() {
   if ('speechSynthesis' in window) window.speechSynthesis.cancel();
   isSpeaking = false;
-  const btn = document.getElementById('speakBtn');
-  const txt = document.getElementById('speakBtnText');
-  if (btn) btn.classList.remove('speaking');
-  if (txt) txt.innerText = getT().listenBtn;
+  const btn = document.getElementById('speakBtn'); const txt = document.getElementById('speakBtnText');
+  if (btn) btn.classList.remove('speaking'); if (txt) txt.innerText = getT().listenBtn;
 }
 
 function renderHistory() {
   const box = document.getElementById('historyList');
   if (!savedHistory.length) return;
-  box.innerHTML = savedHistory.map((item) => `
-    <div class="card glass history-item" style="margin-bottom:12px;">
-      <div class="meta-row"><span class="tag-pink">${item.platform} • ${item.category}</span><span class="muted-sm">${item.duration}</span></div>
-      <h4>${item.topic}</h4><p>${item.text.slice(0, 140)}...</p>
-    </div>
-  `).join('');
+  box.innerHTML = savedHistory.map(i => `<div class="card glass history-item" style="margin-bottom:12px;"><div class="meta-row"><span class="tag-pink">${i.platform} • ${i.category}</span><span class="muted-sm">${i.duration}</span></div><h4>${i.topic}</h4><p>${i.text.slice(0, 140)}...</p></div>`).join('');
 }
 
-function copyScript() {
-  if (!lastRawText) return;
-  navigator.clipboard.writeText(lastRawText).then(() => alert(getT().copiedMsg));
-}
+function copyScript() { if (lastRawText) navigator.clipboard.writeText(lastRawText).then(() => alert(getT().copiedMsg)); }
 
 function onRegionChange() {
   const sel = document.getElementById('trendRegionSelect');
@@ -471,59 +385,100 @@ function onRegionChange() {
 }
 
 async function fetchLiveTrends() {
-  const list = document.getElementById('trendsList');
-  const status = document.getElementById('trendsStatus');
-  const catEl = document.getElementById('trendCategorySelect');
-  const category = catEl ? catEl.value : 'All';
+  const list = document.getElementById('trendsList'); const status = document.getElementById('trendsStatus');
+  const category = (document.getElementById('trendCategorySelect') || {}).value || 'All';
   if (!list) return;
-
-  list.innerHTML = '';
-  if (status) status.innerText = 'Loading today trends...';
-
+  list.innerHTML = ''; if (status) status.innerText = 'Loading today trends...';
   const todayKey = `trends_${new Date().toISOString().split('T')[0]}_${currentTrendRegion}_${category}`;
   const cached = localStorage.getItem(todayKey);
-  if (cached) {
-    renderTrendCards(JSON.parse(cached));
-    if (status) status.innerText = `Updated today • ${currentTrendRegion} • ${category}`;
-    return;
-  }
-
+  if (cached) { renderTrendCards(JSON.parse(cached)); if (status) status.innerText = `Updated today • ${currentTrendRegion} • ${category}`; return; }
   try {
-    const res = await fetch('/api/trends', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ region: currentTrendRegion, category })
-    });
+    const res = await fetch('/api/trends', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ region: currentTrendRegion, category }) });
     const data = await res.json();
     if (data.trends && data.trends.length) {
       localStorage.setItem(todayKey, JSON.stringify(data.trends));
       renderTrendCards(data.trends);
       if (status) status.innerText = `Updated today • ${currentTrendRegion} • ${category}`;
-    } else if (status) status.innerText = data.error || 'Could not load trends right now.';
-  } catch (err) {
-    if (status) status.innerText = 'Network error. Please try again.';
-  }
+    } else if (status) status.innerText = data.error || 'Could not load trends.';
+  } catch (e) { if (status) status.innerText = 'Network error.'; }
 }
 
 function renderTrendCards(items) {
-  const list = document.getElementById('trendsList');
   const btnText = getT().trendBtn;
-  list.innerHTML = items.map((item, i) => `
-    <div class="card glass trend-card">
-      <div class="meta-row"><span class="${i % 2 === 0 ? 'tag-orange' : 'tag-pink'}">${item.rank || '#Trending'}</span><span class="muted-sm">${item.views || 'Trending Today'}</span></div>
-      <h3>${item.title}</h3>
-      <button onclick="useTopic('${String(item.title).replace(/'/g, "\\'")}', '${item.category || 'People and Blogs'}')" class="outline-btn">${btnText}</button>
-    </div>
-  `).join('');
+  document.getElementById('trendsList').innerHTML = items.map((item, i) => `<div class="card glass trend-card"><div class="meta-row"><span class="${i % 2 === 0 ? 'tag-orange' : 'tag-pink'}">${item.rank || '#Trending'}</span><span class="muted-sm">${item.views || 'Trending Today'}</span></div><h3>${item.title}</h3><button onclick="useTopic('${String(item.title).replace(/'/g, "\\'")}', '${item.category || 'People and Blogs'}')" class="outline-btn">${btnText}</button></div>`).join('');
+}
+
+// Supabase Live Community Chat & Realtime
+async function loadProfilesDirectory() {
+  const { data } = await sb.from('profiles').select('*');
+  if (data) data.forEach(p => { CREATOR_DIRECTORY[p.id] = { id: p.id, name: p.display_name || 'Creator', bio: p.bio || '', youtube: p.youtube_url || '', instagram: p.instagram_url || '', avatar: p.avatar_url || '' }; });
+}
+
+async function loadCommunityMessages() {
+  const { data } = await sb.from('community_messages').select('*').order('created_at', { ascending: true }).limit(100);
+  const msgBox = document.getElementById('chatMessages');
+  if (!msgBox || currentDmCreatorId) return;
+  msgBox.innerHTML = '';
+  if (data && data.length) data.forEach(m => appendCommunityMsg(m));
+}
+
+function appendCommunityMsg(m) {
+  const msgBox = document.getElementById('chatMessages');
+  if (!msgBox || currentDmCreatorId) return;
+  const isMe = currentUser && m.user_id === currentUser.id;
+  const name = m.sender_name || 'Creator';
+  const initials = name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
+  const avatarHtml = m.sender_avatar ? `<img src="${m.sender_avatar}" alt="${name}">` : initials;
+  const isLink = m.message.includes('youtube.com') || m.message.includes('youtu.be') || m.message.includes('instagram.com');
+  const row = document.createElement('div');
+  row.className = 'msg-row ' + (isMe ? 'me' : 'other');
+  const uid = isMe ? 'me' : m.user_id;
+  row.innerHTML = isMe
+    ? `<div class="msg-bubble me-bubble"><div class="msg-name clickable" onclick="openCreatorProfile('${uid}')">${name}</div><div class="msg-text">${m.message}</div>${isLink ? `<a href="${m.message}" target="_blank" class="yt-link-btn">Open Link</a>` : ''}</div><div class="msg-avatar me-avatar clickable" onclick="openCreatorProfile('${uid}')">${avatarHtml}</div>`
+    : `<div class="msg-avatar clickable" onclick="openCreatorProfile('${uid}')">${avatarHtml}</div><div class="msg-bubble other-bubble"><div class="msg-name clickable" onclick="openCreatorProfile('${uid}')">${name}</div><div class="msg-text">${m.message}</div>${isLink ? `<a href="${m.message}" target="_blank" class="yt-link-btn">Open Link</a>` : ''}</div>`;
+  msgBox.appendChild(row);
+  msgBox.scrollTop = msgBox.scrollHeight;
+}
+
+function subscribeRealtime() {
+  sb.channel('live-chat')
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'community_messages' }, payload => {
+      if (!currentDmCreatorId) appendCommunityMsg(payload.new);
+    })
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'direct_messages' }, payload => {
+      const m = payload.new;
+      if (!currentUser) return;
+      if (m.sender_id === currentUser.id || m.receiver_id === currentUser.id) {
+        const peerId = m.sender_id === currentUser.id ? m.receiver_id : m.sender_id;
+        if (!dmMessages[peerId]) dmMessages[peerId] = [];
+        dmMessages[peerId].push({ text: m.message, ts: Date.parse(m.created_at), fromMe: m.sender_id === currentUser.id });
+        if (currentDmCreatorId === peerId) renderDmThread();
+        renderDmList();
+      }
+    })
+    .subscribe();
+}
+
+async function loadDirectMessages() {
+  if (!currentUser) return;
+  const { data } = await sb.from('direct_messages').select('*').or(`sender_id.eq.${currentUser.id},receiver_id.eq.${currentUser.id}`).order('created_at', { ascending: true });
+  if (!data) return;
+  Object.keys(dmMessages).forEach(k => delete dmMessages[k]);
+  data.forEach(m => {
+    const peerId = m.sender_id === currentUser.id ? m.receiver_id : m.sender_id;
+    if (!dmMessages[peerId]) dmMessages[peerId] = [];
+    dmMessages[peerId].push({ text: m.message, ts: Date.parse(m.created_at), fromMe: m.sender_id === currentUser.id });
+  });
+  renderDmList();
 }
 
 function getCreatorById(id) {
-  if (id === 'me') return { id: 'me', name: userProfile.name || 'Creator', bio: userProfile.bio || 'ShortsAI Creator Member', youtube: userProfile.youtube || '', instagram: userProfile.instagram || '', avatar: userProfile.avatar || '' };
-  return CREATOR_DIRECTORY[id] || null;
+  if (id === 'me') return { id: 'me', name: userProfile.name || 'Creator', bio: userProfile.bio || '', youtube: userProfile.youtube || '', instagram: userProfile.instagram || '', avatar: userProfile.avatar || '' };
+  return CREATOR_DIRECTORY[id] || { id, name: 'Creator', bio: '', youtube: '', instagram: '', avatar: '' };
 }
 
 function openCreatorProfile(creatorId) {
   const c = getCreatorById(creatorId);
-  if (!c) return;
   activeModalCreatorId = creatorId;
   const initials = c.name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
   document.getElementById('cmAvatar').innerHTML = c.avatar ? `<img src="${c.avatar}" alt="${c.name}">` : initials;
@@ -532,8 +487,7 @@ function openCreatorProfile(creatorId) {
   let linksHtml = '';
   if (c.youtube) linksHtml += `<a href="${c.youtube}" target="_blank" class="cm-link-btn cm-yt">YouTube Channel</a>`;
   if (c.instagram) linksHtml += `<a href="${c.instagram}" target="_blank" class="cm-link-btn cm-ig">Instagram Profile</a>`;
-  if (!linksHtml) linksHtml = `<p class="muted-sm">No social links added yet.</p>`;
-  document.getElementById('cmLinks').innerHTML = linksHtml;
+  document.getElementById('cmLinks').innerHTML = linksHtml || `<p class="muted-sm">No social links added yet.</p>`;
   document.getElementById('cmDmBtn').classList.toggle('hidden', creatorId === 'me');
   document.getElementById('creatorModal').classList.remove('hidden');
 }
@@ -558,52 +512,31 @@ function closePrivateChat() {
   document.getElementById('chatHeaderTitle').innerText = getT().commTitle;
   document.getElementById('chatHeaderSub').innerText = getT().commSub;
   document.getElementById('chatInput').placeholder = getT().chatPlaceholder;
-  document.getElementById('chatMessages').innerHTML = `
-    <div class="msg-row other">
-      <div class="msg-avatar clickable" onclick="openCreatorProfile('ritu_gaming')">R</div>
-      <div class="msg-bubble other-bubble">
-        <div class="msg-name clickable" onclick="openCreatorProfile('ritu_gaming')">Ritu Gaming</div>
-        <div class="msg-text">Drop your latest Shorts or Reel link here, let's support each other!</div>
-      </div>
-    </div>`;
+  loadCommunityMessages();
 }
 
 function renderDmThread() {
   const msgBox = document.getElementById('chatMessages');
   const thread = dmMessages[currentDmCreatorId] || [];
-  if (!thread.length) {
-    msgBox.innerHTML = `<div class="empty-state">Private chat with ${getCreatorById(currentDmCreatorId).name}. Say hello!</div>`;
-    return;
-  }
-  const me = getCreatorById('me');
-  const initials = me.name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
-  const avatarHtml = me.avatar ? `<img src="${me.avatar}" alt="${me.name}">` : initials;
+  if (!thread.length) { msgBox.innerHTML = `<div class="empty-state">Private chat with ${getCreatorById(currentDmCreatorId).name}. Say hello!</div>`; return; }
   msgBox.innerHTML = thread.map(m => {
-    const isLink = m.text.includes('youtube.com') || m.text.includes('youtu.be') || m.text.includes('instagram.com');
-    return `<div class="msg-row me"><div class="msg-bubble me-bubble"><div class="msg-name clickable" onclick="openCreatorProfile('me')">${me.name}</div><div class="msg-text">${m.text}</div>${isLink ? `<a href="${m.text}" target="_blank" class="yt-link-btn">Open Link</a>` : ''}</div><div class="msg-avatar me-avatar clickable" onclick="openCreatorProfile('me')">${avatarHtml}</div></div>`;
+    const cls = m.fromMe ? 'me' : 'other';
+    return `<div class="msg-row ${cls}"><div class="msg-bubble ${cls}-bubble"><div class="msg-text">${m.text}</div></div></div>`;
   }).join('');
   msgBox.scrollTop = msgBox.scrollHeight;
 }
 
-function sendMessage() {
+async function sendMessage() {
   const input = document.getElementById('chatInput');
   const text = input.value.trim();
   if (!text) return;
+  if (!currentUser) { alert('Please sign in with Google first to chat!'); document.getElementById('loginScreen').classList.remove('hidden'); return; }
+  input.value = '';
   if (currentDmCreatorId) {
-    if (!dmMessages[currentDmCreatorId]) dmMessages[currentDmCreatorId] = [];
-    dmMessages[currentDmCreatorId].push({ text, ts: Date.now() });
-    localStorage.setItem('shortsai_dms', JSON.stringify(dmMessages));
-    renderDmThread(); renderDmList(); input.value = ''; return;
+    await sb.from('direct_messages').insert({ sender_id: currentUser.id, receiver_id: currentDmCreatorId, message: text });
+    return;
   }
-  const isLink = text.includes('youtube.com') || text.includes('youtu.be') || text.includes('instagram.com');
-  const displayName = userProfile.name || 'Creator';
-  const initials = displayName.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
-  const avatarHtml = userProfile.avatar ? `<img src="${userProfile.avatar}" alt="${displayName}">` : initials;
-  const msgBox = document.getElementById('chatMessages');
-  const row = document.createElement('div');
-  row.className = 'msg-row me';
-  row.innerHTML = `<div class="msg-bubble me-bubble"><div class="msg-name clickable" onclick="openCreatorProfile('me')">${displayName}</div><div class="msg-text">${text}</div>${isLink ? `<a href="${text}" target="_blank" class="yt-link-btn">Open Link</a>` : ''}</div><div class="msg-avatar me-avatar clickable" onclick="openCreatorProfile('me')">${avatarHtml}</div>`;
-  msgBox.appendChild(row); msgBox.scrollTop = msgBox.scrollHeight; input.value = '';
+  await sb.from('community_messages').insert({ user_id: currentUser.id, sender_name: userProfile.name || 'Creator', sender_avatar: userProfile.avatar || '', message: text });
 }
 
 function renderDmList() {
@@ -612,8 +545,7 @@ function renderDmList() {
   const ids = Object.keys(dmMessages).filter(id => (dmMessages[id] || []).length > 0);
   if (!ids.length) { box.innerHTML = `<div class="card glass empty-state">No personal messages yet. Tap a profile in Community to send a DM!</div>`; return; }
   box.innerHTML = ids.map(id => {
-    const c = getCreatorById(id) || { name: id, avatar: '' };
-    const lastMsg = dmMessages[id][dmMessages[id].length - 1];
+    const c = getCreatorById(id); const lastMsg = dmMessages[id][dmMessages[id].length - 1];
     const initials = c.name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
     const avatarHtml = c.avatar ? `<img src="${c.avatar}" alt="${c.name}">` : initials;
     const timeStr = lastMsg.ts ? new Date(lastMsg.ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
@@ -630,7 +562,7 @@ function loadProfileUI() {
   document.getElementById('profInstagram').value = userProfile.instagram || '';
   document.getElementById('drawerName').innerText = userProfile.name || 'Creator';
   const initials = (userProfile.name || 'SG').split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
-  ['headerAvatar', 'drawerAvatar', 'profileBigAvatar'].forEach((id) => {
+  ['headerAvatar', 'drawerAvatar', 'profileBigAvatar'].forEach(id => {
     const el = document.getElementById(id);
     if (userProfile.avatar) el.innerHTML = `<img src="${userProfile.avatar}" alt="Profile">`;
     else el.innerText = initials;
@@ -640,17 +572,19 @@ function loadProfileUI() {
 function handleAvatarUpload(e) {
   const file = e.target.files[0]; if (!file) return;
   const reader = new FileReader();
-  reader.onload = function (ev) { userProfile.avatar = ev.target.result; localStorage.setItem('shortsai_profile', JSON.stringify(userProfile)); loadProfileUI(); };
+  reader.onload = ev => { userProfile.avatar = ev.target.result; localStorage.setItem('shortsai_profile', JSON.stringify(userProfile)); loadProfileUI(); };
   reader.readAsDataURL(file);
 }
 
-function saveProfile() {
+async function saveProfile() {
   userProfile.name = document.getElementById('profName').value.trim() || 'Creator';
   userProfile.bio = document.getElementById('profBio').value.trim();
   userProfile.youtube = document.getElementById('profYoutube').value.trim();
   userProfile.instagram = document.getElementById('profInstagram').value.trim();
-    localStorage.setItem('shortsai_profile', JSON.stringify(userProfile));
+  localStorage.setItem('shortsai_profile', JSON.stringify(userProfile));
+  if (currentUser) {
+    await sb.from('profiles').upsert({ id: currentUser.id, display_name: userProfile.name, bio: userProfile.bio, youtube_url: userProfile.youtube, instagram_url: userProfile.instagram, avatar_url: userProfile.avatar, updated_at: new Date().toISOString() });
+  }
   loadProfileUI();
   alert(getT().profSavedMsg);
 }
-
