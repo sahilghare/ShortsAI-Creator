@@ -39,30 +39,30 @@
       <nav class="drawer-nav">
         <button onclick="switchTab('home'); toggleMenu()">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l2.4 7.4H22l-6 4.6 2.3 7L12 16.4 5.7 21l2.3-7-6-4.6h7.6z"/></svg>
-          AI Script Generator
+          <span data-i18n="menuScript">AI Script Generator</span>
         </button>
         <button onclick="switchTab('trends'); toggleMenu()">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2c.5 4 4 6.5 4 11a4 4 0 11-8 0c0-2.5 1.5-4.5 2-6 1 1.5 2 1.5 2 1.5S11 5.5 12 2z"/></svg>
-          Live Trends Radar
+          <span data-i18n="menuTrends">Live Trends Radar</span>
         </button>
         <button onclick="switchTab('community'); toggleMenu()" class="space-between">
           <span class="flex-center gap-10">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
-            Creator Community
+            <span data-i18n="menuComm">Creator Community</span>
           </span>
           <span class="live-badge">LIVE</span>
         </button>
         <button onclick="switchTab('messages'); toggleMenu()">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg>
-          Messages (DMs)
+          <span data-i18n="menuMessages">Messages (DMs)</span>
         </button>
         <button onclick="switchTab('history'); toggleMenu()">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
-          Saved History
+          <span data-i18n="menuHistory">Saved History</span>
         </button>
         <button onclick="switchTab('profile'); toggleMenu()">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
-          My Profile
+          <span data-i18n="menuProfile">My Profile</span>
         </button>
       </nav>
 
@@ -95,7 +95,7 @@
 
     <button onclick="logoutUser()" class="logout-btn">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg>
-      Log Out
+      <span data-i18n="logoutBtn">Log Out</span>
     </button>
   </aside>
 
@@ -199,17 +199,29 @@
       </div>
     </section>
 
-    <!-- Tab 2: Live Trends Radar -->
+    <!-- Tab 2: Live Trends Radar (Select Your Region + Category) -->
     <section id="tab-trends" class="tab-panel hidden">
       <div class="section-header">
         <h2 data-i18n="trendsTitle">Live Trends Radar</h2>
-        <div class="chip-row">
-          <button id="trend-india" class="chip active" onclick="setTrendRegion('India')">India</button>
-          <button id="trend-global" class="chip" onclick="setTrendRegion('Global')">Global</button>
-        </div>
       </div>
 
       <div class="card glass" style="padding: 12px 14px;">
+        <label class="field-label" style="margin-bottom: 6px;" data-i18n="regionLabel">Select Your Region</label>
+        <select id="trendRegionSelect" class="input-field" style="margin-bottom: 12px;" onchange="onRegionChange()">
+          <option value="Global" selected>Global (Worldwide)</option>
+          <option value="India">India</option>
+          <option value="United States">United States (USA)</option>
+          <option value="United Kingdom">United Kingdom (UK)</option>
+          <option value="United Arab Emirates">UAE (Dubai)</option>
+          <option value="Saudi Arabia">Saudi Arabia</option>
+          <option value="Japan">Japan</option>
+          <option value="Germany">Germany</option>
+          <option value="France">France</option>
+          <option value="Spain">Spain</option>
+          <option value="Canada">Canada</option>
+          <option value="Australia">Australia</option>
+        </select>
+
         <label class="field-label" style="margin-bottom: 6px;" data-i18n="trendCatLabel">Select Category</label>
         <select id="trendCategorySelect" class="input-field" style="margin-bottom: 0;" onchange="fetchLiveTrends()">
           <option value="All">All Trending</option>
@@ -239,8 +251,8 @@
         <div class="flex-center gap-10">
           <button id="dmBackBtn" class="icon-btn hidden" onclick="closePrivateChat()" style="width:34px;height:34px;" aria-label="Back">←</button>
           <div>
-            <h2 id="chatHeaderTitle" class="accent-text">Creator Community</h2>
-            <p id="chatHeaderSub" class="muted-sm">Tap any profile to view links or DM</p>
+            <h2 id="chatHeaderTitle" class="accent-text" data-i18n="commTitle">Creator Community</h2>
+            <p id="chatHeaderSub" class="muted-sm" data-i18n="commSub">Tap any profile to view links or DM</p>
           </div>
         </div>
         <span class="online-dot"></span>
@@ -275,9 +287,9 @@
 
     <!-- Tab 5: Saved History (accessible from Side Menu) -->
     <section id="tab-history" class="tab-panel hidden">
-      <h2 class="section-title">Saved Scripts</h2>
+      <h2 class="section-title" data-i18n="menuHistory">Saved History</h2>
       <div id="historyList">
-        <div class="card glass empty-state">No scripts saved yet. Generate your first script on Home!</div>
+        <div class="card glass empty-state" data-i18n="emptyHistory">No scripts saved yet. Generate your first script on Home!</div>
       </div>
     </section>
 
@@ -286,7 +298,7 @@
       <div class="card glass profile-card">
         <div class="profile-avatar-wrap">
           <div id="profileBigAvatar" class="profile-big-avatar">SG</div>
-          <label for="profilePicInput" class="upload-pic-btn">Choose Photo</label>
+          <label for="profilePicInput" class="upload-pic-btn" data-i18n="choosePhotoBtn">Choose Photo</label>
           <input id="profilePicInput" type="file" accept="image/*" class="hidden" onchange="handleAvatarUpload(event)" />
         </div>
 
@@ -316,7 +328,7 @@
       <h2 id="cmName" style="font-size: 20px; margin-bottom: 6px;">Ritu Gaming</h2>
       <p id="cmBio" class="muted" style="margin-bottom: 16px; line-height: 1.5;"></p>
       <div id="cmLinks" class="cm-links"></div>
-      <button id="cmDmBtn" class="primary-btn" style="margin-top: 16px;" onclick="startPrivateChat()">
+      <button id="cmDmBtn" class="primary-btn" style="margin-top: 16px;" onclick="startPrivateChat()" data-i18n="dmBtn">
         Send Personal Message
       </button>
     </div>
@@ -326,26 +338,18 @@
   <nav class="bottom-nav glass">
     <button onclick="switchTab('home')" id="nav-home" class="nav-item active">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9.5z"/></svg>
-      <span>Home</span>
+      <span data-i18n="navHome">Home</span>
     </button>
     <button onclick="switchTab('trends')" id="nav-trends" class="nav-item">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 2c.5 4 4 6.5 4 11a4 4 0 11-8 0c0-2.5 1.5-4.5 2-6 1 1.5 2 1.5 2 1.5S11 5.5 12 2z"/></svg>
-      <span>Trends</span>
+      <span data-i18n="navTrends">Trends</span>
     </button>
     <button onclick="switchTab('community')" id="nav-community" class="nav-item">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
-      <span>Community</span>
+      <span data-i18n="navComm">Community</span>
     </button>
     <button onclick="switchTab('messages')" id="nav-messages" class="nav-item">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg>
-      <span>Messages</span>
+      <span data-i18n="navMessages">Messages</span>
     </button>
-    <button onclick="switchTab('profile')" id="nav-profile" class="nav-item">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path stroke-linecap="round" d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
-      <span>Profile</span>
-    </button>
-  </nav>
-
-  <script src="app.js"></script>
-</body>
-</html>
+    <button onclick="switchTab('profile')"
