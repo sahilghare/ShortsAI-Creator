@@ -139,7 +139,7 @@ window.addEventListener('DOMContentLoaded', async () => {
   if (typeof fetchLiveTrends === 'function') fetchLiveTrends();
   if ('speechSynthesis' in window) window.speechSynthesis.getVoices();
 
-  // 1. पहले मौजूदा सेशन चेक करें
+  // 1. पहले URL में मौजूद OAuth टोकन/कोड प्रोसेस होने दें और सेशन चेक करें
   const { data: { session } } = await sb.auth.getSession();
   if (session?.user) {
     currentUser = session.user;
@@ -147,13 +147,14 @@ window.addEventListener('DOMContentLoaded', async () => {
     await syncUserFromSupabase();
   }
 
-  // 2. लॉगिन या लॉगआउट होने पर तुरंत अपडेट करें
-  sb.auth.onAuthStateChange(async (_event, session) => {
-    currentUser = session?.user || null;
-    if (currentUser) {
+  // 2. केवल असली लॉगिन (SIGNED_IN) पर छिपाएँ और असली लॉगआउट (SIGNED_OUT) पर ही दिखाएँ
+  sb.auth.onAuthStateChange(async (event, session) => {
+    if (event === 'SIGNED_IN' || (session && session.user)) {
+      currentUser = session.user;
       document.getElementById('loginScreen')?.classList.add('hidden');
       await syncUserFromSupabase();
-    } else {
+    } else if (event === 'SIGNED_OUT') {
+      currentUser = null;
       document.getElementById('loginScreen')?.classList.remove('hidden');
     }
   });
@@ -652,3 +653,4 @@ function fetchLiveTrends() {
   }
   if (typeof loadTrendsData === 'function') loadTrendsData(currentTrendRegion);
 }
+
