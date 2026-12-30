@@ -4,14 +4,29 @@ let lastRawText = '';
 let lastSpokenScript = '';
 let currentTrendRegion = 'India';
 let isSpeaking = false;
+let activeModalCreatorId = null;
+let currentDmCreatorId = null;
 
 const savedHistory = JSON.parse(localStorage.getItem('shortsai_history') || '[]');
 const userProfile = JSON.parse(localStorage.getItem('shortsai_profile') || '{"name":"Sahil Ghare","bio":"","youtube":"","instagram":"","avatar":""}');
+const dmMessages = JSON.parse(localStorage.getItem('shortsai_dms') || '{}');
+
+const CREATOR_DIRECTORY = {
+  ritu_gaming: {
+    id: 'ritu_gaming',
+    name: 'Ritu Gaming',
+    bio: 'Free Fire Shorts & Live Gaming Creator. Daily tips aur custom rooms!',
+    youtube: 'https://youtube.com/@Ritu6Million',
+    instagram: 'https://instagram.com/ritugaming',
+    avatar: ''
+  }
+};
 
 const TAB_SUBTITLES = {
   home: 'AI Script, SEO & Hook Studio',
   trends: 'Live YouTube & Global Trends',
   community: 'Creator Community Chat',
+  messages: 'Personal Messages & DMs',
   history: 'Saved Scripts History',
   profile: 'Creator Profile Builder'
 };
@@ -20,6 +35,7 @@ window.addEventListener('DOMContentLoaded', () => {
   renderHistory();
   loadProfileUI();
   fetchLiveTrends();
+  renderDmList();
   if ('speechSynthesis' in window) {
     window.speechSynthesis.getVoices();
   }
@@ -32,13 +48,19 @@ function toggleMenu() {
 
 function switchTab(tab) {
   stopSpeaking();
-  ['home', 'trends', 'community', 'history', 'profile'].forEach((id) => {
-    document.getElementById('tab-' + id).classList.add('hidden');
-    document.getElementById('nav-' + id).classList.remove('active');
+  ['home', 'trends', 'community', 'messages', 'history', 'profile'].forEach((id) => {
+    const panel = document.getElementById('tab-' + id);
+    const nav = document.getElementById('nav-' + id);
+    if (panel) panel.classList.add('hidden');
+    if (nav) nav.classList.remove('active');
   });
-  document.getElementById('tab-' + tab).classList.remove('hidden');
-  document.getElementById('nav-' + tab).classList.add('active');
+  const activePanel = document.getElementById('tab-' + tab);
+  const activeNav = document.getElementById('nav-' + tab);
+  if (activePanel) activePanel.classList.remove('hidden');
+  if (activeNav) activeNav.classList.add('active');
   document.getElementById('headerSubtitle').innerText = TAB_SUBTITLES[tab] || 'ShortsAI Creator';
+
+  if (tab === 'messages') renderDmList();
 }
 
 function selectPlatform(platform) {
@@ -193,13 +215,11 @@ STRICT RULES:
   btn.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg> वायरल Script, SEO & Tags बनाएं';
 }
 
-// स्क्रिप्ट को नेचुरल वॉइस में सुनने (Text-to-Speech) के फंक्शन्स
 function toggleSpeakScript() {
   if (!('speechSynthesis' in window)) {
     alert('आपके ब्राउज़र में वॉइस फीचर सपोर्ट नहीं है।');
     return;
   }
-
   if (isSpeaking) {
     stopSpeaking();
     return;
@@ -211,8 +231,6 @@ function toggleSpeakScript() {
   window.speechSynthesis.cancel();
   const utter = new SpeechSynthesisUtterance(textToRead);
   const voices = window.speechSynthesis.getVoices();
-
-  // सबसे अच्छी उपलब्ध भारतीय/हिंदी/अंग्रेज़ी आवाज़ चुनें
   const preferredVoice =
     voices.find(v => v.lang === 'hi-IN') ||
     voices.find(v => v.lang.startsWith('hi')) ||
@@ -225,7 +243,6 @@ function toggleSpeakScript() {
   } else {
     utter.lang = 'hi-IN';
   }
-
   utter.rate = 0.96;
   utter.pitch = 1.02;
 
@@ -236,7 +253,6 @@ function toggleSpeakScript() {
     if (btn) btn.classList.add('speaking');
     if (txt) txt.innerText = 'रोकें';
   };
-
   utter.onend = () => stopSpeaking();
   utter.onerror = () => stopSpeaking();
 
@@ -244,9 +260,7 @@ function toggleSpeakScript() {
 }
 
 function stopSpeaking() {
-  if ('speechSynthesis' in window) {
-    window.speechSynthesis.cancel();
-  }
+  if ('speechSynthesis' in window) window.speechSynthesis.cancel();
   isSpeaking = false;
   const btn = document.getElementById('speakBtn');
   const txt = document.getElementById('speakBtnText');
@@ -269,34 +283,6 @@ function renderHistory() {
   `).join('');
 }
 
-function sendMessage() {
-  const input = document.getElementById('chatInput');
-  const text = input.value.trim();
-  if (!text) return;
-
-  const isLink = text.includes('youtube.com') || text.includes('youtu.be') || text.includes('instagram.com');
-  const displayName = userProfile.name || 'Creator';
-  const initials = displayName.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
-  const avatarHtml = userProfile.avatar
-    ? `<img src="${userProfile.avatar}" alt="${displayName}">`
-    : initials;
-
-  const msgBox = document.getElementById('chatMessages');
-  const row = document.createElement('div');
-  row.className = 'msg-row me';
-  row.innerHTML = `
-    <div class="msg-bubble me-bubble">
-      <div class="msg-name">${displayName}</div>
-      <div class="msg-text">${text}</div>
-      ${isLink ? `<a href="${text}" target="_blank" class="yt-link-btn">Open Link</a>` : ''}
-    </div>
-    <div class="msg-avatar me-avatar">${avatarHtml}</div>
-  `;
-  msgBox.appendChild(row);
-  msgBox.scrollTop = msgBox.scrollHeight;
-  input.value = '';
-}
-
 function copyScript() {
   if (!lastRawText) return;
   navigator.clipboard.writeText(lastRawText).then(() => {
@@ -304,7 +290,7 @@ function copyScript() {
   });
 }
 
-// लाइव ट्रेंड्स राडार फंक्शन्स
+// लाइव ट्रेंड्स राडार
 function setTrendRegion(region) {
   currentTrendRegion = region;
   const btnIn = document.getElementById('trend-india');
@@ -368,7 +354,182 @@ function renderTrendCards(items) {
   `).join('');
 }
 
-// प्रोफाइल बिल्डर फंक्शन्स
+// क्रिएटर प्रोफाइल व्यूअर + प्राइवेट चैट (DM)
+function getCreatorById(id) {
+  if (id === 'me') {
+    return {
+      id: 'me',
+      name: userProfile.name || 'Creator',
+      bio: userProfile.bio || 'ShortsAI Creator Member',
+      youtube: userProfile.youtube || '',
+      instagram: userProfile.instagram || '',
+      avatar: userProfile.avatar || ''
+    };
+  }
+  return CREATOR_DIRECTORY[id] || null;
+}
+
+function openCreatorProfile(creatorId) {
+  const c = getCreatorById(creatorId);
+  if (!c) return;
+  activeModalCreatorId = creatorId;
+
+  const initials = c.name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
+  document.getElementById('cmAvatar').innerHTML = c.avatar ? `<img src="${c.avatar}" alt="${c.name}">` : initials;
+  document.getElementById('cmName').innerText = c.name;
+  document.getElementById('cmBio').innerText = c.bio || 'कोई बायो नहीं जोड़ा गया है।';
+
+  let linksHtml = '';
+  if (c.youtube) linksHtml += `<a href="${c.youtube}" target="_blank" class="cm-link-btn cm-yt">YouTube चैनल देखें</a>`;
+  if (c.instagram) linksHtml += `<a href="${c.instagram}" target="_blank" class="cm-link-btn cm-ig">Instagram प्रोफाइल देखें</a>`;
+  if (!linksHtml) linksHtml = `<p class="muted-sm">कोई सोशल लिंक नहीं जोड़ा गया है।</p>`;
+  document.getElementById('cmLinks').innerHTML = linksHtml;
+
+  document.getElementById('cmDmBtn').classList.toggle('hidden', creatorId === 'me');
+  document.getElementById('creatorModal').classList.remove('hidden');
+}
+
+function closeCreatorProfile() {
+  document.getElementById('creatorModal').classList.add('hidden');
+}
+
+function startPrivateChat() {
+  if (!activeModalCreatorId || activeModalCreatorId === 'me') return;
+  const c = getCreatorById(activeModalCreatorId);
+  currentDmCreatorId = activeModalCreatorId;
+  closeCreatorProfile();
+
+  document.getElementById('dmBackBtn').classList.remove('hidden');
+  document.getElementById('chatHeaderTitle').innerText = c.name;
+  document.getElementById('chatHeaderSub').innerText = 'प्राइवेट चैट (Direct Message)';
+  document.getElementById('chatInput').placeholder = `${c.name} को पर्सनल मैसेज लिखें...`;
+
+  renderDmThread();
+}
+
+function closePrivateChat() {
+  currentDmCreatorId = null;
+  document.getElementById('dmBackBtn').classList.add('hidden');
+  document.getElementById('chatHeaderTitle').innerText = 'Creator Community';
+  document.getElementById('chatHeaderSub').innerText = 'किसी की भी प्रोफाइल पर क्लिक करके लिंक देखें या DM करें';
+  document.getElementById('chatInput').placeholder = 'मैसेज या चैनल लिंक लिखें...';
+
+  document.getElementById('chatMessages').innerHTML = `
+    <div class="msg-row other">
+      <div class="msg-avatar clickable" onclick="openCreatorProfile('ritu_gaming')">R</div>
+      <div class="msg-bubble other-bubble">
+        <div class="msg-name clickable" onclick="openCreatorProfile('ritu_gaming')">Ritu Gaming</div>
+        <div class="msg-text">सब लोग अपना नया Shorts या Reel लिंक डालो, मैं सबको सपोर्ट करूँगी!</div>
+      </div>
+    </div>
+  `;
+}
+
+function renderDmThread() {
+  const msgBox = document.getElementById('chatMessages');
+  const thread = dmMessages[currentDmCreatorId] || [];
+  if (!thread.length) {
+    msgBox.innerHTML = `<div class="empty-state">यह ${getCreatorById(currentDmCreatorId).name} के साथ आपकी प्राइवेट चैट है। पहला मैसेज भेजें!</div>`;
+    return;
+  }
+  const me = getCreatorById('me');
+  const initials = me.name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
+  const avatarHtml = me.avatar ? `<img src="${me.avatar}" alt="${me.name}">` : initials;
+
+  msgBox.innerHTML = thread.map(m => {
+    const isLink = m.text.includes('youtube.com') || m.text.includes('youtu.be') || m.text.includes('instagram.com');
+    return `
+      <div class="msg-row me">
+        <div class="msg-bubble me-bubble">
+          <div class="msg-name clickable" onclick="openCreatorProfile('me')">${me.name}</div>
+          <div class="msg-text">${m.text}</div>
+          ${isLink ? `<a href="${m.text}" target="_blank" class="yt-link-btn">Open Link</a>` : ''}
+        </div>
+        <div class="msg-avatar me-avatar clickable" onclick="openCreatorProfile('me')">${avatarHtml}</div>
+      </div>
+    `;
+  }).join('');
+  msgBox.scrollTop = msgBox.scrollHeight;
+}
+
+function sendMessage() {
+  const input = document.getElementById('chatInput');
+  const text = input.value.trim();
+  if (!text) return;
+
+  if (currentDmCreatorId) {
+    if (!dmMessages[currentDmCreatorId]) dmMessages[currentDmCreatorId] = [];
+    dmMessages[currentDmCreatorId].push({ text, ts: Date.now() });
+    localStorage.setItem('shortsai_dms', JSON.stringify(dmMessages));
+    renderDmThread();
+    renderDmList();
+    input.value = '';
+    return;
+  }
+
+  const isLink = text.includes('youtube.com') || text.includes('youtu.be') || text.includes('instagram.com');
+  const displayName = userProfile.name || 'Creator';
+  const initials = displayName.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
+  const avatarHtml = userProfile.avatar ? `<img src="${userProfile.avatar}" alt="${displayName}">` : initials;
+
+  const msgBox = document.getElementById('chatMessages');
+  const row = document.createElement('div');
+  row.className = 'msg-row me';
+  row.innerHTML = `
+    <div class="msg-bubble me-bubble">
+      <div class="msg-name clickable" onclick="openCreatorProfile('me')">${displayName}</div>
+      <div class="msg-text">${text}</div>
+      ${isLink ? `<a href="${text}" target="_blank" class="yt-link-btn">Open Link</a>` : ''}
+    </div>
+    <div class="msg-avatar me-avatar clickable" onclick="openCreatorProfile('me')">${avatarHtml}</div>
+  `;
+  msgBox.appendChild(row);
+  msgBox.scrollTop = msgBox.scrollHeight;
+  input.value = '';
+}
+
+function renderDmList() {
+  const box = document.getElementById('dmList');
+  if (!box) return;
+
+  const ids = Object.keys(dmMessages).filter(id => (dmMessages[id] || []).length > 0);
+  if (!ids.length) {
+    box.innerHTML = `<div class="card glass empty-state">अभी कोई पर्सनल मैसेज नहीं है। Community टैब में किसी की प्रोफाइल पर क्लिक करके पहला DM भेजें!</div>`;
+    return;
+  }
+
+  box.innerHTML = ids.map(id => {
+    const c = getCreatorById(id) || { name: id, avatar: '' };
+    const thread = dmMessages[id];
+    const lastMsg = thread[thread.length - 1];
+    const initials = c.name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
+    const avatarHtml = c.avatar ? `<img src="${c.avatar}" alt="${c.name}">` : initials;
+    const timeStr = lastMsg.ts
+      ? new Date(lastMsg.ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      : '';
+
+    return `
+      <div class="dm-item" onclick="openDmFromList('${id}')">
+        <div class="dm-avatar" onclick="event.stopPropagation(); openCreatorProfile('${id}')">${avatarHtml}</div>
+        <div class="dm-info">
+          <div class="dm-top">
+            <span class="dm-name">${c.name}</span>
+            <span class="dm-time">${timeStr}</span>
+          </div>
+          <div class="dm-preview">${lastMsg.text}</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function openDmFromList(creatorId) {
+  activeModalCreatorId = creatorId;
+  switchTab('community');
+  startPrivateChat();
+}
+
+// प्रोफाइल बिल्डर
 function loadProfileUI() {
   document.getElementById('profName').value = userProfile.name || '';
   document.getElementById('profBio').value = userProfile.bio || '';
@@ -409,8 +570,4 @@ function saveProfile() {
   userProfile.name = document.getElementById('profName').value.trim() || 'Creator';
   userProfile.bio = document.getElementById('profBio').value.trim();
   userProfile.youtube = document.getElementById('profYoutube').value.trim();
-  userProfile.instagram = document.getElementById('profInstagram').value.trim();
-  localStorage.setItem('shortsai_profile', JSON.stringify(userProfile));
-  loadProfileUI();
-  alert('प्रोफाइल सेव हो गई!');
-}
+  
