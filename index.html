@@ -2,363 +2,206 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ShortsAI Creator</title>
   <link rel="stylesheet" href="style.css" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
 
-  <!-- Login Screen -->
-  <div id="loginScreen" class="login-overlay hidden">
-    <div class="login-card glass neon-glow">
-      <div class="brand-logo">
-        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L14.8 8.6L22 9.2L16.5 14L18.2 21L12 17.3L5.8 21L7.5 14L2 9.2L9.2 8.6L12 2Z"/></svg>
-      </div>
-      <h1 class="gradient-text">ShortsAI Creator</h1>
-      <p class="muted">Viral Hooks, SEO Keywords & Creator Community</p>
-      <button onclick="signInWithGoogle()" class="google-btn">
-        <svg viewBox="0 0 48 48" width="22" height="22"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C41 35.5 44 30.2 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>
-        Sign in with Google
-      </button>
+  <!-- Login Screen (अगर लॉगआउट हो) -->
+  <div id="loginScreen" class="login-screen hidden">
+    <div class="login-card">
+      <h2>ShortsAI Creator</h2>
+      <p>Sign in with Google to sync your profile and chat with creators.</p>
+      <button class="btn-primary" onclick="signInWithGoogle()">Sign in with Google</button>
     </div>
   </div>
 
-  <!-- Side Menu -->
+  <!-- Side Drawer Menu -->
   <div id="drawerOverlay" class="drawer-overlay hidden" onclick="toggleMenu()"></div>
   <aside id="sideDrawer" class="side-drawer">
-    <div>
-      <div class="drawer-profile">
-        <div id="drawerAvatar" class="avatar-circle">SG</div>
-        <div class="profile-info">
-          <h3 id="drawerName">Sahil Ghare</h3>
-          <p id="drawerStatus">Creator • Online</p>
-        </div>
-      </div>
-
-      <nav class="drawer-nav">
-        <button onclick="switchTab('home'); toggleMenu()">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l2.4 7.4H22l-6 4.6 2.3 7L12 16.4 5.7 21l2.3-7-6-4.6h7.6z"/></svg>
-          <span data-i18n="menuScript">AI Script Generator</span>
-        </button>
-        <button onclick="switchTab('trends'); toggleMenu()">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2c.5 4 4 6.5 4 11a4 4 0 11-8 0c0-2.5 1.5-4.5 2-6 1 1.5 2 1.5 2 1.5S11 5.5 12 2z"/></svg>
-          <span data-i18n="menuTrends">Live Trends Radar</span>
-        </button>
-        <button onclick="switchTab('community'); toggleMenu()" class="space-between">
-          <span class="flex-center gap-10">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
-            <span data-i18n="menuComm">Creator Community</span>
-          </span>
-          <span class="live-badge">LIVE</span>
-        </button>
-        <button onclick="switchTab('messages'); toggleMenu()">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg>
-          <span data-i18n="menuMessages">Messages (DMs)</span>
-        </button>
-        <button onclick="switchTab('history'); toggleMenu()">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
-          <span data-i18n="menuHistory">Saved History</span>
-        </button>
-        <button onclick="switchTab('profile'); toggleMenu()">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
-          <span data-i18n="menuProfile">My Profile</span>
-        </button>
-      </nav>
-
-      <!-- Single Global Language Selector with Save Button -->
-      <div class="drawer-section">
-        <label class="field-label" data-i18n="langLabel">Language</label>
-        <select id="globalLang" class="input-field" style="margin-bottom: 10px;">
-          <option value="English">English (US / Global)</option>
-          <option value="Hinglish">Hinglish (Popular)</option>
-          <option value="Hindi">Hindi (हिंदी)</option>
-          <option value="Marathi">Marathi (मराठी)</option>
-          <option value="Gujarati">Gujarati (ગુજરાતી)</option>
-          <option value="Punjabi">Punjabi (ਪੰਜਾਬੀ)</option>
-          <option value="Bengali">Bengali (বাংলা)</option>
-          <option value="Tamil">Tamil (தமிழ்)</option>
-          <option value="Telugu">Telugu (తెలుగు)</option>
-          <option value="Kannada">Kannada (ಕನ್ನಡ)</option>
-          <option value="Malayalam">Malayalam (മലയാളം)</option>
-          <option value="Spanish">Spanish (Español)</option>
-          <option value="Arabic">Arabic (العربية)</option>
-          <option value="French">French (Français)</option>
-          <option value="German">German (Deutsch)</option>
-          <option value="Japanese">Japanese (日本語)</option>
-        </select>
-        <button onclick="saveAppLanguage()" class="primary-btn" style="padding: 11px; font-size: 14px;" data-i18n="saveLangBtn">
-          Save Language
-        </button>
-      </div>
+    <div class="drawer-header">
+      <h3>ShortsAI Creator</h3>
+      <button onclick="toggleMenu()">✕</button>
     </div>
-
-    <button onclick="logoutUser()" class="logout-btn">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg>
-      <span data-i18n="logoutBtn">Log Out</span>
-    </button>
+    <nav class="drawer-nav">
+      <button onclick="switchTab('home'); toggleMenu();" data-i18n="menuScript">AI Script Generator</button>
+      <button onclick="switchTab('trends'); toggleMenu();" data-i18n="menuTrends">Live Trends Radar</button>
+      <button onclick="switchTab('community'); toggleMenu();" data-i18n="menuComm">Creator Community</button>
+      <button onclick="switchTab('messages'); toggleMenu();" data-i18n="menuMessages">Messages (DMs)</button>
+      <button onclick="switchTab('history'); toggleMenu();" data-i18n="menuHistory">Saved History</button>
+      <button onclick="switchTab('profile'); toggleMenu();" data-i18n="menuProfile">My Profile</button>
+    </nav>
+    <div class="drawer-lang">
+      <label for="globalLang" data-i18n="langLabel">Language</label>
+      <select id="globalLang">
+        <option value="English">English</option>
+        <option value="Hinglish">Hinglish</option>
+        <option value="Hindi">Hindi</option>
+        <option value="Marathi">Marathi</option>
+        <option value="Arabic">Arabic</option>
+      </select>
+      <button class="btn-secondary" onclick="saveAppLanguage()" data-i18n="saveLangBtn">Save Language</button>
+    </div>
+    <button class="btn-logout" onclick="logoutUser()" data-i18n="logoutBtn">Log Out</button>
   </aside>
 
-  <!-- Top Header -->
-  <header class="top-header glass">
-    <div class="header-left">
-      <button onclick="toggleMenu()" class="icon-btn" aria-label="Menu">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="22" height="22">
-          <path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"/>
-        </svg>
-      </button>
-      <div>
-        <h1 class="brand-title gradient-text">ShortsAI Creator</h1>
-        <p id="headerSubtitle" class="header-sub">AI Script, SEO & Hook Studio</p>
-      </div>
+  <!-- Header -->
+  <header class="app-header">
+    <button class="menu-btn" onclick="toggleMenu()">☰</button>
+    <div class="header-title">
+      <h1>ShortsAI Creator</h1>
+      <span id="headerSubtitle">AI Script, SEO &amp; Hook Studio</span>
     </div>
-    <button onclick="switchTab('profile')" id="headerAvatar" class="avatar-btn">SG</button>
+    <div id="headerAvatar" class="header-avatar" onclick="switchTab('profile')">SG</div>
   </header>
 
-  <!-- Main Container -->
-  <main class="main-container">
+  <!-- Main Content -->
+  <main class="app-main">
 
-    <!-- Tab 1: AI Script Generator -->
+    <!-- HOME TAB -->
     <section id="tab-home" class="tab-panel">
-      <div class="platform-grid">
-        <button id="btn-youtube" onclick="selectPlatform('YouTube Shorts')" class="platform-btn active-yt">
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="#ff0050"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2C0 8.1 0 12 0 12s0 3.9.5 5.8a3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1c.5-1.9.5-5.8.5-5.8s0-3.9-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>
-          <span>YouTube Shorts</span>
-        </button>
-        <button id="btn-instagram" onclick="selectPlatform('Instagram Reels')" class="platform-btn">
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#f472b6" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="#f472b6"/></svg>
-          <span>Instagram Reels</span>
-        </button>
+      <div class="platform-switch">
+        <button id="btn-youtube" class="platform-btn active-yt" onclick="selectPlatform('YouTube Shorts')">YouTube Shorts</button>
+        <button id="btn-instagram" class="platform-btn" onclick="selectPlatform('Instagram Reels')">Instagram Reels</button>
       </div>
 
-      <div class="card glass neon-glow">
-        <label class="field-label" data-i18n="topicLabel">Enter Video Topic</label>
-        <input id="topicInput" type="text" class="input-field" placeholder="Example: Top 3 Hidden Android Settings" />
+      <div class="card">
+        <label for="topicInput" data-i18n="topicLabel">Enter Video Topic</label>
+        <input id="topicInput" type="text" placeholder="Example: Top 3 Hidden Android Settings" />
 
         <div class="row-2">
           <div>
-            <label class="field-label" data-i18n="toneLabel">Tone (Style)</label>
-            <select id="toneSelect" class="input-field">
+            <label for="toneSelect" data-i18n="toneLabel">Tone (Style)</label>
+            <select id="toneSelect">
               <option value="High Energy">High Energy</option>
-              <option value="Suspense">Suspense</option>
-              <option value="Facts / Tech">Facts / Tech</option>
+              <option value="Educational">Educational</option>
               <option value="Storytelling">Storytelling</option>
-              <option value="Comedy">Comedy</option>
+              <option value="Funny">Funny</option>
             </select>
           </div>
           <div>
-            <label class="field-label" data-i18n="durationLabel">Duration</label>
-            <select id="durationSelect" class="input-field">
+            <label for="durationSelect" data-i18n="durationLabel">Duration</label>
+            <select id="durationSelect">
               <option value="30 Seconds">30 Seconds</option>
-              <option value="45 Seconds">45 Seconds</option>
               <option value="60 Seconds" selected>60 Seconds</option>
+              <option value="90 Seconds">90 Seconds</option>
             </select>
           </div>
         </div>
 
-        <label class="field-label" data-i18n="catLabel">Select Category (Better SEO & Hashtags)</label>
-        <select id="categorySelect" class="input-field">
-          <option value="Comedy">Comedy</option>
+        <label for="categorySelect" data-i18n="catLabel">Select Category (Better SEO &amp; Hashtags)</label>
+        <select id="categorySelect">
+          <option value="People and Blogs">People and Blogs</option>
+          <option value="Tech & AI">Tech &amp; AI</option>
+          <option value="Gaming">Gaming</option>
           <option value="Education">Education</option>
           <option value="Entertainment">Entertainment</option>
-          <option value="Film and Animation">Film and Animation</option>
-          <option value="Gaming">Gaming</option>
-          <option value="How-to and Style">How-to and Style</option>
-          <option value="Music">Music</option>
-          <option value="News and Politics">News and Politics</option>
-          <option value="Non-profits and Activism">Non-profits and Activism</option>
-          <option value="People and Blogs" selected>People and Blogs</option>
-          <option value="Pets and Animals">Pets and Animals</option>
-          <option value="Science and Technology">Science and Technology</option>
-          <option value="Sports">Sports</option>
-          <option value="Travel and Events">Travel and Events</option>
+          <option value="Fitness & Health">Fitness &amp; Health</option>
         </select>
 
-        <button id="genBtn" onclick="generateScript()" class="primary-btn">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg>
-          Generate Viral Script, SEO & Tags
-        </button>
+        <button id="genBtn" class="btn-primary" onclick="generateScript()">Generate Viral Script, SEO &amp; Tags</button>
       </div>
 
-      <!-- Clean Script Output Box with Voice Button -->
-      <div id="scriptOutputBox" class="card glass hidden">
-        <div class="card-header">
-          <h3 class="accent-text" data-i18n="readyScript">Ready Script</h3>
-          <div class="header-actions">
-            <button id="speakBtn" onclick="toggleSpeakScript()" class="voice-btn" aria-label="Listen Script">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
-                <path stroke-linecap="round" stroke-linejoin="round" d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4M8 23h8"/>
-              </svg>
+      <div id="scriptOutputBox" class="card hidden">
+        <div class="output-header">
+          <h3 data-i18n="readyScript">Ready Script</h3>
+          <div class="output-actions">
+            <button id="speakBtn" class="btn-secondary" onclick="toggleSpeakScript()">
               <span id="speakBtnText" data-i18n="listenBtn">Listen</span>
             </button>
-            <button onclick="copyScript()" class="small-btn" data-i18n="copyBtn">Copy All</button>
+            <button class="btn-secondary" onclick="copyAllScript()" data-i18n="copyBtn">Copy All</button>
           </div>
         </div>
-        <div id="scriptSections" class="sections-container"></div>
+        <div id="scriptSections"></div>
       </div>
     </section>
 
-    <!-- Tab 2: Live Trends Radar (Select Your Region + Category) -->
+    <!-- TRENDS TAB -->
     <section id="tab-trends" class="tab-panel hidden">
-      <div class="section-header">
+      <div class="card">
         <h2 data-i18n="trendsTitle">Live Trends Radar</h2>
-      </div>
-
-      <div class="card glass" style="padding: 12px 14px;">
-        <label class="field-label" style="margin-bottom: 6px;" data-i18n="regionLabel">Select Your Region</label>
-        <select id="trendRegionSelect" class="input-field" style="margin-bottom: 12px;" onchange="onRegionChange()">
-          <option value="Global" selected>Global (Worldwide)</option>
+        <label for="trendRegionSelect" data-i18n="regionLabel">Select Your Region</label>
+        <select id="trendRegionSelect" onchange="fetchLiveTrends()">
+          <option value="Global">Global</option>
           <option value="India">India</option>
-          <option value="United States">United States (USA)</option>
-          <option value="United Kingdom">United Kingdom (UK)</option>
-          <option value="United Arab Emirates">UAE (Dubai)</option>
-          <option value="Saudi Arabia">Saudi Arabia</option>
-          <option value="Japan">Japan</option>
-          <option value="Germany">Germany</option>
-          <option value="France">France</option>
-          <option value="Spain">Spain</option>
-          <option value="Canada">Canada</option>
-          <option value="Australia">Australia</option>
-        </select>
-
-        <label class="field-label" style="margin-bottom: 6px;" data-i18n="trendCatLabel">Select Category</label>
-        <select id="trendCategorySelect" class="input-field" style="margin-bottom: 0;" onchange="fetchLiveTrends()">
-          <option value="All">All Trending</option>
-          <option value="Shorts">Shorts & Viral Reels</option>
-          <option value="Facts">Facts & Mystery</option>
-          <option value="News and Politics">News and Politics</option>
-          <option value="People and Blogs">People and Blogs</option>
-          <option value="Gaming">Gaming</option>
-          <option value="Science and Technology">Science and Technology</option>
-          <option value="Entertainment">Entertainment</option>
-          <option value="Comedy">Comedy</option>
-          <option value="Education">Education</option>
-          <option value="How-to and Style">How-to and Style</option>
-          <option value="Sports">Sports</option>
-          <option value="Music">Music</option>
-          <option value="Travel and Events">Travel and Events</option>
+          <option value="USA">USA</option>
         </select>
       </div>
-
-      <div id="trendsStatus" class="muted-sm" style="text-align:center;"></div>
-      <div id="trendsList" class="sections-container"></div>
+      <div id="trendsList"></div>
     </section>
 
-    <!-- Tab 3: Creator Community Messenger -->
-    <section id="tab-community" class="tab-panel chat-panel hidden">
-      <div class="card glass chat-header">
-        <div class="flex-center gap-10">
-          <button id="dmBackBtn" class="icon-btn hidden" onclick="closePrivateChat()" style="width:34px;height:34px;" aria-label="Back">←</button>
-          <div>
-            <h2 id="chatHeaderTitle" class="accent-text" data-i18n="commTitle">Creator Community</h2>
-            <p id="chatHeaderSub" class="muted-sm" data-i18n="commSub">Tap any profile to view links or DM</p>
-          </div>
+    <!-- COMMUNITY CHAT TAB -->
+    <section id="tab-community" class="tab-panel hidden">
+      <div class="chat-header-bar">
+        <div>
+          <h2 id="chatHeaderTitle" data-i18n="commTitle">Creator Community</h2>
+          <p id="chatHeaderSub" data-i18n="commSub">Tap any profile to view links or DM</p>
         </div>
-        <span class="online-dot"></span>
+        <button class="btn-secondary" onclick="backToCommunityChat()">Community</button>
       </div>
 
-      <div id="chatMessages" class="chat-messages">
-        <div class="msg-row other">
-          <div class="msg-avatar clickable" onclick="openCreatorProfile('ritu_gaming')">R</div>
-          <div class="msg-bubble other-bubble">
-            <div class="msg-name clickable" onclick="openCreatorProfile('ritu_gaming')">Ritu Gaming</div>
-            <div class="msg-text">Drop your latest Shorts or Reel link here, let's support each other!</div>
-          </div>
-        </div>
-      </div>
+      <div id="chatMessages" class="chat-messages"></div>
 
       <div class="chat-input-bar">
-        <input id="chatInput" type="text" placeholder="Write a message or channel link..." />
-        <button onclick="sendMessage()" class="send-btn" aria-label="Send">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
-        </button>
+        <input id="chatInput" type="text" placeholder="Write a message or channel link..." onkeydown="if(event.key==='Enter') sendChatMessage()" />
+        <button class="chat-send-btn" onclick="sendChatMessage()" aria-label="Send">➤</button>
       </div>
     </section>
 
-    <!-- Tab 4: WhatsApp / Instagram Style DMs Inbox -->
+    <!-- MESSAGES (DM) TAB -->
     <section id="tab-messages" class="tab-panel hidden">
-      <div class="section-header">
+      <div class="card">
         <h2 data-i18n="msgTitle">Messages</h2>
-        <span class="muted-sm" data-i18n="msgSub">Personal Chats</span>
+        <p data-i18n="msgSub">Personal Chats</p>
       </div>
-      <div id="dmList" class="dm-list"></div>
+      <div id="dmList"></div>
     </section>
 
-    <!-- Tab 5: Saved History (accessible from Side Menu) -->
+    <!-- HISTORY TAB -->
     <section id="tab-history" class="tab-panel hidden">
-      <h2 class="section-title" data-i18n="menuHistory">Saved History</h2>
-      <div id="historyList">
-        <div class="card glass empty-state" data-i18n="emptyHistory">No scripts saved yet. Generate your first script on Home!</div>
-      </div>
+      <div id="historyList"></div>
     </section>
 
-    <!-- Tab 6: Creator Profile Builder -->
+    <!-- PROFILE TAB -->
     <section id="tab-profile" class="tab-panel hidden">
-      <div class="card glass profile-card">
+      <div class="card">
         <div class="profile-avatar-wrap">
-          <div id="profileBigAvatar" class="profile-big-avatar">SG</div>
-          <label for="profilePicInput" class="upload-pic-btn" data-i18n="choosePhotoBtn">Choose Photo</label>
-          <input id="profilePicInput" type="file" accept="image/*" class="hidden" onchange="handleAvatarUpload(event)" />
+          <img id="profAvatarImg" class="prof-avatar hidden" alt="Profile Avatar" />
+          <input type="file" id="avatarInput" accept="image/*" class="hidden" onchange="handleAvatarUpload(event)" />
+          <button class="btn-secondary" onclick="document.getElementById('avatarInput').click()" data-i18n="choosePhotoBtn">Choose Photo</button>
         </div>
 
-        <label class="field-label" data-i18n="profNameLabel">Display Name</label>
-        <input id="profName" type="text" class="input-field" placeholder="e.g. Sahil Ghare" />
+        <label for="profName" data-i18n="profNameLabel">Display Name</label>
+        <input id="profName" type="text" />
 
-        <label class="field-label" data-i18n="profBioLabel">Short Bio</label>
-        <textarea id="profBio" class="input-field" rows="3" placeholder="Tell creators about you or your channel..."></textarea>
+        <label for="profBio" data-i18n="profBioLabel">Short Bio</label>
+        <textarea id="profBio" rows="2"></textarea>
 
-        <label class="field-label" data-i18n="profYtLabel">YouTube Channel Link</label>
-        <input id="profYoutube" type="url" class="input-field" placeholder="https://youtube.com/@yourchannel" />
+        <label for="profYt" data-i18n="profYtLabel">YouTube Channel Link</label>
+        <input id="profYt" type="url" />
 
-        <label class="field-label" data-i18n="profIgLabel">Instagram Link</label>
-        <input id="profInstagram" type="url" class="input-field" placeholder="https://instagram.com/yourusername" />
+        <label for="profIg" data-i18n="profIgLabel">Instagram Link</label>
+        <input id="profIg" type="url" />
 
-        <button onclick="saveProfile()" class="primary-btn" data-i18n="saveProfBtn">Save Profile</button>
+        <button class="btn-primary" onclick="saveUserProfile()" data-i18n="saveProfBtn">Save Profile</button>
+        <button class="btn-secondary" style="width:100%;margin-top:8px;" onclick="signInWithGoogle()">Sign in with Google</button>
       </div>
     </section>
 
   </main>
 
-  <!-- Creator Profile Viewer Modal -->
-  <div id="creatorModal" class="modal-overlay hidden" onclick="if(event.target===this) closeCreatorProfile()">
-    <div class="creator-modal-card glass neon-glow">
-      <button class="modal-close" onclick="closeCreatorProfile()">×</button>
-      <div id="cmAvatar" class="profile-big-avatar" style="margin: 0 auto 12px;">R</div>
-      <h2 id="cmName" style="font-size: 20px; margin-bottom: 6px;">Ritu Gaming</h2>
-      <p id="cmBio" class="muted" style="margin-bottom: 16px; line-height: 1.5;"></p>
-      <div id="cmLinks" class="cm-links"></div>
-      <button id="cmDmBtn" class="primary-btn" style="margin-top: 16px;" onclick="startPrivateChat()" data-i18n="dmBtn">
-        Send Personal Message
-      </button>
-    </div>
-  </div>
-
-  <!-- 5-Tab Bottom Navigation Bar -->
-  <nav class="bottom-nav glass">
-    <button onclick="switchTab('home')" id="nav-home" class="nav-item active">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9.5z"/></svg>
-      <span data-i18n="navHome">Home</span>
-    </button>
-    <button onclick="switchTab('trends')" id="nav-trends" class="nav-item">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 2c.5 4 4 6.5 4 11a4 4 0 11-8 0c0-2.5 1.5-4.5 2-6 1 1.5 2 1.5 2 1.5S11 5.5 12 2z"/></svg>
-      <span data-i18n="navTrends">Trends</span>
-    </button>
-    <button onclick="switchTab('community')" id="nav-community" class="nav-item">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
-      <span data-i18n="navComm">Community</span>
-    </button>
-    <button onclick="switchTab('messages')" id="nav-messages" class="nav-item">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg>
-      <span data-i18n="navMessages">Messages</span>
-    </button>
-        <button onclick="switchTab('profile')" id="nav-profile" class="nav-item">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path stroke-linecap="round" d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
-      <span data-i18n="navProfile">Profile</span>
-    </button>
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button id="nav-home" class="active" onclick="switchTab('home')" data-i18n="navHome">Home</button>
+    <button id="nav-trends" onclick="switchTab('trends')" data-i18n="navTrends">Trends</button>
+    <button id="nav-community" onclick="switchTab('community')" data-i18n="navComm">Community</button>
+    <button id="nav-messages" onclick="switchTab('messages')" data-i18n="navMessages">Messages</button>
+    <button id="nav-profile" onclick="switchTab('profile')" data-i18n="navProfile">Profile</button>
   </nav>
 
+  <script src="trends.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
-
