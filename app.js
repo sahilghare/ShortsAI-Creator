@@ -1,7 +1,9 @@
 let selectedPlatform = 'YouTube Shorts';
 let currentLang = 'Hinglish';
 let lastRawText = '';
+let lastSpokenScript = '';
 let currentTrendRegion = 'India';
+let isSpeaking = false;
 
 const savedHistory = JSON.parse(localStorage.getItem('shortsai_history') || '[]');
 const userProfile = JSON.parse(localStorage.getItem('shortsai_profile') || '{"name":"Sahil Ghare","bio":"","youtube":"","instagram":"","avatar":""}');
@@ -18,6 +20,9 @@ window.addEventListener('DOMContentLoaded', () => {
   renderHistory();
   loadProfileUI();
   fetchLiveTrends();
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.getVoices();
+  }
 });
 
 function toggleMenu() {
@@ -26,6 +31,7 @@ function toggleMenu() {
 }
 
 function switchTab(tab) {
+  stopSpeaking();
   ['home', 'trends', 'community', 'history', 'profile'].forEach((id) => {
     document.getElementById('tab-' + id).classList.add('hidden');
     document.getElementById('nav-' + id).classList.remove('active');
@@ -68,7 +74,6 @@ function logoutUser() {
   document.getElementById('loginScreen').classList.remove('hidden');
 }
 
-// मार्कडाउन के ###, **, *, --- को साफ करके सादा टेक्स्ट बनाना
 function cleanMarkdown(text) {
   return text
     .replace(/\*\*/g, '')
@@ -79,10 +84,10 @@ function cleanMarkdown(text) {
     .trim();
 }
 
-// आउटपुट को अलग-अलग साफ कार्ड्स (Hooks, Script, Titles, SEO, Hashtags) में दिखाना
 function renderFormattedSections(rawText) {
   const container = document.getElementById('scriptSections');
   const parts = rawText.split(/===([A-Z\s]+)===/g);
+  let speakBuffer = [];
 
   if (parts.length > 2) {
     let html = '';
@@ -96,20 +101,27 @@ function renderFormattedSections(rawText) {
             <div class="out-body">${body}</div>
           </div>
         `;
+        if (label === 'HOOK' || label === 'SCRIPT') {
+          speakBuffer.push(body);
+        }
       }
     }
     container.innerHTML = html;
+    lastSpokenScript = speakBuffer.join('. ') || cleanMarkdown(rawText);
   } else {
+    const cleaned = cleanMarkdown(rawText);
     container.innerHTML = `
       <div class="out-section-card">
         <span class="out-badge">SCRIPT</span>
-        <div class="out-body">${cleanMarkdown(rawText)}</div>
+        <div class="out-body">${cleaned}</div>
       </div>
     `;
+    lastSpokenScript = cleaned;
   }
 }
 
 async function generateScript() {
+  stopSpeaking();
   const topic = document.getElementById('topicInput').value.trim();
   const tone = document.getElementById('toneSelect').value;
   const duration = document.getElementById('durationSelect').value;
@@ -128,16 +140,17 @@ Tone: ${tone}
 Duration: ${duration}
 Language: ${currentLang}
 
-IMPORTANT RULES:
+STRICT RULES:
+- Do NOT write any visual cues, camera directions, timing labels (like 0-3s), "(Screen: ...)", "Text on screen:", or "Voiceover:".
 - Do NOT use any markdown symbols like ###, **, *, or --- anywhere.
-- Write in clean, plain, natural language ready to speak.
-- Use ONLY these exact section markers:
+- Write ONLY clean, direct, natural spoken text ready to read straight from the screen.
+- Follow this EXACT order and use ONLY these section markers:
 
-===HOOKS===
-(Write 3 short viral hooks for the first 3 seconds)
+===HOOK===
+(Write 2 punchy opening hook lines)
 
 ===SCRIPT===
-(Write the full ${duration} script with simple timing like 0-3s, 3-20s, etc. and what to show on screen)
+(Write the complete, direct spoken ${duration} script in clean paragraphs)
 
 ===TITLES===
 (Write 2 clickable titles)
@@ -180,6 +193,67 @@ IMPORTANT RULES:
   btn.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg> वायरल Script, SEO & Tags बनाएं';
 }
 
+// स्क्रिप्ट को नेचुरल वॉइस में सुनने (Text-to-Speech) के फंक्शन्स
+function toggleSpeakScript() {
+  if (!('speechSynthesis' in window)) {
+    alert('आपके ब्राउज़र में वॉइस फीचर सपोर्ट नहीं है।');
+    return;
+  }
+
+  if (isSpeaking) {
+    stopSpeaking();
+    return;
+  }
+
+  const textToRead = (lastSpokenScript || lastRawText || '').trim();
+  if (!textToRead) return;
+
+  window.speechSynthesis.cancel();
+  const utter = new SpeechSynthesisUtterance(textToRead);
+  const voices = window.speechSynthesis.getVoices();
+
+  // सबसे अच्छी उपलब्ध भारतीय/हिंदी/अंग्रेज़ी आवाज़ चुनें
+  const preferredVoice =
+    voices.find(v => v.lang === 'hi-IN') ||
+    voices.find(v => v.lang.startsWith('hi')) ||
+    voices.find(v => v.lang === 'en-IN') ||
+    voices.find(v => v.lang.startsWith('en'));
+
+  if (preferredVoice) {
+    utter.voice = preferredVoice;
+    utter.lang = preferredVoice.lang;
+  } else {
+    utter.lang = 'hi-IN';
+  }
+
+  utter.rate = 0.96;
+  utter.pitch = 1.02;
+
+  utter.onstart = () => {
+    isSpeaking = true;
+    const btn = document.getElementById('speakBtn');
+    const txt = document.getElementById('speakBtnText');
+    if (btn) btn.classList.add('speaking');
+    if (txt) txt.innerText = 'रोकें';
+  };
+
+  utter.onend = () => stopSpeaking();
+  utter.onerror = () => stopSpeaking();
+
+  window.speechSynthesis.speak(utter);
+}
+
+function stopSpeaking() {
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.cancel();
+  }
+  isSpeaking = false;
+  const btn = document.getElementById('speakBtn');
+  const txt = document.getElementById('speakBtnText');
+  if (btn) btn.classList.remove('speaking');
+  if (txt) txt.innerText = 'सुनें';
+}
+
 function renderHistory() {
   const box = document.getElementById('historyList');
   if (!savedHistory.length) return;
@@ -201,15 +275,22 @@ function sendMessage() {
   if (!text) return;
 
   const isLink = text.includes('youtube.com') || text.includes('youtu.be') || text.includes('instagram.com');
+  const displayName = userProfile.name || 'Creator';
+  const initials = displayName.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
+  const avatarHtml = userProfile.avatar
+    ? `<img src="${userProfile.avatar}" alt="${displayName}">`
+    : initials;
+
   const msgBox = document.getElementById('chatMessages');
   const row = document.createElement('div');
   row.className = 'msg-row me';
   row.innerHTML = `
     <div class="msg-bubble me-bubble">
-      <div class="msg-name">${userProfile.name || 'You'}</div>
+      <div class="msg-name">${displayName}</div>
       <div class="msg-text">${text}</div>
       ${isLink ? `<a href="${text}" target="_blank" class="yt-link-btn">Open Link</a>` : ''}
     </div>
+    <div class="msg-avatar me-avatar">${avatarHtml}</div>
   `;
   msgBox.appendChild(row);
   msgBox.scrollTop = msgBox.scrollHeight;
