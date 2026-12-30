@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -9,7 +9,7 @@
 </head>
 <body>
 
-  <!-- लॉगिन स्क्रीन -->
+  <!-- Login Screen -->
   <div id="loginScreen" class="login-overlay hidden">
     <div class="login-card glass neon-glow">
       <div class="brand-logo">
@@ -19,12 +19,12 @@
       <p class="muted">Viral Hooks, SEO Keywords & Creator Community</p>
       <button onclick="signInWithGoogle()" class="google-btn">
         <svg viewBox="0 0 48 48" width="22" height="22"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C41 35.5 44 30.2 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>
-        Google से Sign-In करें
+        Sign in with Google
       </button>
     </div>
   </div>
 
-  <!-- साइड मेनू -->
+  <!-- Side Menu -->
   <div id="drawerOverlay" class="drawer-overlay hidden" onclick="toggleMenu()"></div>
   <aside id="sideDrawer" class="side-drawer">
     <div>
@@ -66,14 +66,30 @@
         </button>
       </nav>
 
+      <!-- Single Global Language Selector with Save Button -->
       <div class="drawer-section">
-        <label class="field-label">Language / भाषा</label>
-        <select id="globalLang" onchange="changeLanguage(this.value)" class="input-field">
-          <option value="Hinglish">Hinglish (Best)</option>
-          <option value="Hindi">हिंदी</option>
-          <option value="Marathi">मराठी</option>
-          <option value="English">English</option>
+        <label class="field-label" data-i18n="langLabel">Language</label>
+        <select id="globalLang" class="input-field" style="margin-bottom: 10px;">
+          <option value="English">English (US / Global)</option>
+          <option value="Hinglish">Hinglish (Popular)</option>
+          <option value="Hindi">Hindi (हिंदी)</option>
+          <option value="Marathi">Marathi (मराठी)</option>
+          <option value="Gujarati">Gujarati (ગુજરાતી)</option>
+          <option value="Punjabi">Punjabi (ਪੰਜਾਬੀ)</option>
+          <option value="Bengali">Bengali (বাংলা)</option>
+          <option value="Tamil">Tamil (தமிழ்)</option>
+          <option value="Telugu">Telugu (తెలుగు)</option>
+          <option value="Kannada">Kannada (ಕನ್ನಡ)</option>
+          <option value="Malayalam">Malayalam (മലയാളം)</option>
+          <option value="Spanish">Spanish (Español)</option>
+          <option value="Arabic">Arabic (العربية)</option>
+          <option value="French">French (Français)</option>
+          <option value="German">German (Deutsch)</option>
+          <option value="Japanese">Japanese (日本語)</option>
         </select>
+        <button onclick="saveAppLanguage()" class="primary-btn" style="padding: 11px; font-size: 14px;" data-i18n="saveLangBtn">
+          Save Language
+        </button>
       </div>
     </div>
 
@@ -83,7 +99,7 @@
     </button>
   </aside>
 
-  <!-- टॉप हेडर -->
+  <!-- Top Header -->
   <header class="top-header glass">
     <div class="header-left">
       <button onclick="toggleMenu()" class="icon-btn" aria-label="Menu">
@@ -99,10 +115,10 @@
     <button onclick="switchTab('profile')" id="headerAvatar" class="avatar-btn">SG</button>
   </header>
 
-  <!-- मुख्य कंटेनर -->
+  <!-- Main Container -->
   <main class="main-container">
 
-    <!-- टैब 1: AI Script Generator -->
+    <!-- Tab 1: AI Script Generator -->
     <section id="tab-home" class="tab-panel">
       <div class="platform-grid">
         <button id="btn-youtube" onclick="selectPlatform('YouTube Shorts')" class="platform-btn active-yt">
@@ -116,12 +132,12 @@
       </div>
 
       <div class="card glass neon-glow">
-        <label class="field-label">वीडियो का टॉपिक लिखें</label>
-        <input id="topicInput" type="text" class="input-field" placeholder="उदाहरण: Top 3 Hidden Android Settings" />
+        <label class="field-label" data-i18n="topicLabel">Enter Video Topic</label>
+        <input id="topicInput" type="text" class="input-field" placeholder="Example: Top 3 Hidden Android Settings" />
 
         <div class="row-2">
           <div>
-            <label class="field-label">टोन (Style)</label>
+            <label class="field-label" data-i18n="toneLabel">Tone (Style)</label>
             <select id="toneSelect" class="input-field">
               <option value="High Energy">High Energy</option>
               <option value="Suspense">Suspense</option>
@@ -131,7 +147,7 @@
             </select>
           </div>
           <div>
-            <label class="field-label">लंबाई (Duration)</label>
+            <label class="field-label" data-i18n="durationLabel">Duration</label>
             <select id="durationSelect" class="input-field">
               <option value="30 Seconds">30 Seconds</option>
               <option value="45 Seconds">45 Seconds</option>
@@ -140,7 +156,7 @@
           </div>
         </div>
 
-        <label class="field-label">कैटेगरी चुनें (बेहतर SEO & Hashtags के लिए)</label>
+        <label class="field-label" data-i18n="catLabel">Select Category (Better SEO & Hashtags)</label>
         <select id="categorySelect" class="input-field">
           <option value="Comedy">Comedy</option>
           <option value="Education">Education</option>
@@ -160,33 +176,33 @@
 
         <button id="genBtn" onclick="generateScript()" class="primary-btn">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg>
-          वायरल Script, SEO & Tags बनाएं
+          Generate Viral Script, SEO & Tags
         </button>
       </div>
 
-      <!-- साफ आउटपुट बॉक्स (वॉइस माइक बटन के साथ) -->
+      <!-- Clean Script Output Box with Voice Button -->
       <div id="scriptOutputBox" class="card glass hidden">
         <div class="card-header">
-          <h3 class="accent-text">तैयार स्क्रिप्ट</h3>
+          <h3 class="accent-text" data-i18n="readyScript">Ready Script</h3>
           <div class="header-actions">
             <button id="speakBtn" onclick="toggleSpeakScript()" class="voice-btn" aria-label="Listen Script">
               <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
                 <path stroke-linecap="round" stroke-linejoin="round" d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4M8 23h8"/>
               </svg>
-              <span id="speakBtnText">सुनें</span>
+              <span id="speakBtnText" data-i18n="listenBtn">Listen</span>
             </button>
-            <button onclick="copyScript()" class="small-btn">कॉपी करें</button>
+            <button onclick="copyScript()" class="small-btn" data-i18n="copyBtn">Copy All</button>
           </div>
         </div>
         <div id="scriptSections" class="sections-container"></div>
       </div>
     </section>
 
-    <!-- टैब 2: Live Trends Radar -->
+    <!-- Tab 2: Live Trends Radar -->
     <section id="tab-trends" class="tab-panel hidden">
       <div class="section-header">
-        <h2>Live Trends Radar</h2>
+        <h2 data-i18n="trendsTitle">Live Trends Radar</h2>
         <div class="chip-row">
           <button id="trend-india" class="chip active" onclick="setTrendRegion('India')">India</button>
           <button id="trend-global" class="chip" onclick="setTrendRegion('Global')">Global</button>
@@ -194,7 +210,7 @@
       </div>
 
       <div class="card glass" style="padding: 12px 14px;">
-        <label class="field-label" style="margin-bottom: 6px;">कैटेगरी चुनें</label>
+        <label class="field-label" style="margin-bottom: 6px;" data-i18n="trendCatLabel">Select Category</label>
         <select id="trendCategorySelect" class="input-field" style="margin-bottom: 0;" onchange="fetchLiveTrends()">
           <option value="All">All Trending</option>
           <option value="Shorts">Shorts & Viral Reels</option>
@@ -217,14 +233,14 @@
       <div id="trendsList" class="sections-container"></div>
     </section>
 
-    <!-- टैब 3: Creator Community Messenger -->
+    <!-- Tab 3: Creator Community Messenger -->
     <section id="tab-community" class="tab-panel chat-panel hidden">
       <div class="card glass chat-header">
         <div class="flex-center gap-10">
           <button id="dmBackBtn" class="icon-btn hidden" onclick="closePrivateChat()" style="width:34px;height:34px;" aria-label="Back">←</button>
           <div>
             <h2 id="chatHeaderTitle" class="accent-text">Creator Community</h2>
-            <p id="chatHeaderSub" class="muted-sm">किसी की भी प्रोफाइल पर क्लिक करके लिंक देखें या DM करें</p>
+            <p id="chatHeaderSub" class="muted-sm">Tap any profile to view links or DM</p>
           </div>
         </div>
         <span class="online-dot"></span>
@@ -235,64 +251,64 @@
           <div class="msg-avatar clickable" onclick="openCreatorProfile('ritu_gaming')">R</div>
           <div class="msg-bubble other-bubble">
             <div class="msg-name clickable" onclick="openCreatorProfile('ritu_gaming')">Ritu Gaming</div>
-            <div class="msg-text">सब लोग अपना नया Shorts या Reel लिंक डालो, मैं सबको सपोर्ट करूँगी!</div>
+            <div class="msg-text">Drop your latest Shorts or Reel link here, let's support each other!</div>
           </div>
         </div>
       </div>
 
       <div class="chat-input-bar">
-        <input id="chatInput" type="text" placeholder="मैसेज या चैनल लिंक लिखें..." />
+        <input id="chatInput" type="text" placeholder="Write a message or channel link..." />
         <button onclick="sendMessage()" class="send-btn" aria-label="Send">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
         </button>
       </div>
     </section>
 
-    <!-- टैब 4: WhatsApp / Instagram स्टाइल Direct Messages (DMs) -->
+    <!-- Tab 4: WhatsApp / Instagram Style DMs Inbox -->
     <section id="tab-messages" class="tab-panel hidden">
       <div class="section-header">
-        <h2>Messages</h2>
-        <span class="muted-sm">Personal Chats</span>
+        <h2 data-i18n="msgTitle">Messages</h2>
+        <span class="muted-sm" data-i18n="msgSub">Personal Chats</span>
       </div>
       <div id="dmList" class="dm-list"></div>
     </section>
 
-    <!-- टैब 5: Saved History (साइड मेनू से खुलेगा) -->
+    <!-- Tab 5: Saved History (accessible from Side Menu) -->
     <section id="tab-history" class="tab-panel hidden">
       <h2 class="section-title">Saved Scripts</h2>
       <div id="historyList">
-        <div class="card glass empty-state">अभी कोई स्क्रिप्ट सेव नहीं है। Home पर जाकर पहली स्क्रिप्ट बनाएं!</div>
+        <div class="card glass empty-state">No scripts saved yet. Generate your first script on Home!</div>
       </div>
     </section>
 
-    <!-- टैब 6: Creator Profile Builder -->
+    <!-- Tab 6: Creator Profile Builder -->
     <section id="tab-profile" class="tab-panel hidden">
       <div class="card glass profile-card">
         <div class="profile-avatar-wrap">
           <div id="profileBigAvatar" class="profile-big-avatar">SG</div>
-          <label for="profilePicInput" class="upload-pic-btn">फोटो चुनें</label>
+          <label for="profilePicInput" class="upload-pic-btn">Choose Photo</label>
           <input id="profilePicInput" type="file" accept="image/*" class="hidden" onchange="handleAvatarUpload(event)" />
         </div>
 
-        <label class="field-label">आपका नाम (Display Name)</label>
-        <input id="profName" type="text" class="input-field" placeholder="उदाहरण: Sahil Ghare" />
+        <label class="field-label" data-i18n="profNameLabel">Display Name</label>
+        <input id="profName" type="text" class="input-field" placeholder="e.g. Sahil Ghare" />
 
-        <label class="field-label">छोटा बायो (Bio)</label>
-        <textarea id="profBio" class="input-field" rows="3" placeholder="अपने बारे में या अपने चैनल के बारे में लिखें..."></textarea>
+        <label class="field-label" data-i18n="profBioLabel">Short Bio</label>
+        <textarea id="profBio" class="input-field" rows="3" placeholder="Tell creators about you or your channel..."></textarea>
 
-        <label class="field-label">YouTube चैनल लिंक</label>
+        <label class="field-label" data-i18n="profYtLabel">YouTube Channel Link</label>
         <input id="profYoutube" type="url" class="input-field" placeholder="https://youtube.com/@yourchannel" />
 
-        <label class="field-label">Instagram लिंक</label>
+        <label class="field-label" data-i18n="profIgLabel">Instagram Link</label>
         <input id="profInstagram" type="url" class="input-field" placeholder="https://instagram.com/yourusername" />
 
-        <button onclick="saveProfile()" class="primary-btn">प्रोफाइल सेव करें</button>
+        <button onclick="saveProfile()" class="primary-btn" data-i18n="saveProfBtn">Save Profile</button>
       </div>
     </section>
 
   </main>
 
-  <!-- क्रिएटर प्रोफाइल व्यूअर पॉपअप -->
+  <!-- Creator Profile Viewer Modal -->
   <div id="creatorModal" class="modal-overlay hidden" onclick="if(event.target===this) closeCreatorProfile()">
     <div class="creator-modal-card glass neon-glow">
       <button class="modal-close" onclick="closeCreatorProfile()">×</button>
@@ -301,12 +317,12 @@
       <p id="cmBio" class="muted" style="margin-bottom: 16px; line-height: 1.5;"></p>
       <div id="cmLinks" class="cm-links"></div>
       <button id="cmDmBtn" class="primary-btn" style="margin-top: 16px;" onclick="startPrivateChat()">
-        पर्सनल मैसेज करें
+        Send Personal Message
       </button>
     </div>
   </div>
 
-  <!-- 5-टैब बॉटम नेविगेशन बार (Messages के साथ) -->
+  <!-- 5-Tab Bottom Navigation Bar -->
   <nav class="bottom-nav glass">
     <button onclick="switchTab('home')" id="nav-home" class="nav-item active">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9.5z"/></svg>
