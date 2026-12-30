@@ -3,7 +3,7 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
-  const { region = 'India', category = 'All' } = req.body || {};
+  const { region = 'Global', category = 'All' } = req.body || {};
   const apiKey = process.env.GEMINI_API_KEY;
 
   if (!apiKey) {
@@ -13,16 +13,15 @@ export default async function handler(req, res) {
   const today = new Date().toISOString().split('T')[0];
 
   const prompt = `Today is ${today}. You are a YouTube & Social Media Trends Analyst.
-Give me 6 currently trending, realistic, high-potential video topic ideas for:
+Give me 5 currently trending, realistic, high-potential video topic ideas for:
 Region: ${region}
 Category: ${category}
 
-Return ONLY valid JSON array with no markdown, no backticks, no extra text.
-Each object must have exactly these keys:
-"rank": short string like "#1 Gaming" or "#2 Politics",
-"views": realistic estimate like "2.4M Views • Today",
-"title": catchy viral video title (in Hinglish/English mix),
-"category": "${category === 'All' ? 'People and Blogs' : category}"`;
+Return a JSON array where each object has exactly these keys:
+- "rank": short string like "#1 Gaming"
+- "views": realistic estimate like "2.4M Views • Today"
+- "title": catchy viral video title (do NOT use double quotes inside the title)
+- "category": "${category === 'All' ? 'People and Blogs' : category}"`;
 
   try {
     const response = await fetch(
@@ -31,7 +30,10 @@ Each object must have exactly these keys:
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }]
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: {
+            responseMimeType: 'application/json'
+          }
         })
       }
     );
@@ -43,6 +45,9 @@ Each object must have exactly these keys:
     const trends = JSON.parse(text);
     return res.status(200).json({ trends, date: today });
   } catch (err) {
-    return res.status(200).json({ error: err.message, trends: [] });
+    return res.status(200).json({
+      error: 'Could not parse trends right now. Please tap again.',
+      trends: []
+    });
   }
 }
