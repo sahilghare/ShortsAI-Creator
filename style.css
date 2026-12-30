@@ -22,6 +22,7 @@ body {
 .flex-center { display: flex; align-items: center; }
 .gap-10 { gap: 10px; }
 .space-between { justify-content: space-between; }
+.clickable { cursor: pointer; }
 
 .glass {
   background: var(--card);
@@ -65,7 +66,7 @@ body {
   color: #fff; font-weight: 700; font-size: 12px; cursor: pointer;
   overflow: hidden; display: flex; align-items: center; justify-content: center;
 }
-.avatar-btn img, .avatar-circle img, .profile-big-avatar img, .msg-avatar img {
+.avatar-btn img, .avatar-circle img, .profile-big-avatar img, .msg-avatar img, .dm-avatar img {
   width: 100%; height: 100%; object-fit: cover;
 }
 
@@ -164,7 +165,7 @@ body {
   padding: 7px 12px; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer;
 }
 
-/* नया वॉइस/माइक बटन */
+/* वॉइस/माइक बटन */
 .voice-btn {
   background: rgba(0, 242, 234, 0.14);
   border: 1px solid rgba(0, 242, 234, 0.4);
@@ -267,6 +268,54 @@ body {
   background: var(--accent); color: #fff;
   display: flex; align-items: center; justify-content: center; cursor: pointer;
 }
+
+/* WhatsApp / Instagram स्टाइल DM इनबॉक्स लिस्ट */
+.dm-list { display: flex; flex-direction: column; gap: 10px; }
+.dm-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 14px; border-radius: 16px;
+  background: var(--card); border: 1px solid var(--border);
+  cursor: pointer; transition: transform 0.15s ease;
+}
+.dm-item:active { transform: scale(0.98); background: rgba(255, 255, 255, 0.08); }
+.dm-avatar {
+  width: 48px; height: 48px; border-radius: 50%;
+  background: var(--accent); border: 2px solid var(--cyan);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 16px; color: #fff; overflow: hidden; flex-shrink: 0;
+}
+.dm-info { flex: 1; min-width: 0; }
+.dm-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 3px; }
+.dm-name { font-size: 15px; font-weight: 700; color: #f8fafc; }
+.dm-time { font-size: 11px; color: var(--muted); }
+.dm-preview { font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* क्रिएटर प्रोफाइल पॉपअप मोडल */
+.modal-overlay {
+  position: fixed; inset: 0; z-index: 70;
+  background: rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(4px);
+  display: flex; align-items: center; justify-content: center;
+  padding: 20px;
+}
+.creator-modal-card {
+  position: relative; width: 100%; max-width: 340px;
+  border-radius: 24px; padding: 28px 20px 22px; text-align: center;
+}
+.modal-close {
+  position: absolute; top: 12px; right: 14px;
+  width: 32px; height: 32px; border-radius: 50%;
+  border: none; background: rgba(255,255,255,0.1);
+  color: #fff; font-size: 20px; cursor: pointer;
+}
+.cm-links { display: flex; flex-direction: column; gap: 8px; }
+.cm-link-btn {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 11px; border-radius: 12px;
+  text-decoration: none; font-size: 14px; font-weight: 700; color: #fff;
+}
+.cm-yt { background: rgba(255, 0, 80, 0.2); border: 1px solid rgba(255, 0, 80, 0.5); }
+.cm-ig { background: rgba(236, 72, 153, 0.2); border: 1px solid rgba(236, 72, 153, 0.5); }
 
 /* प्रोफाइल बिल्डर */
 .profile-avatar-wrap {
