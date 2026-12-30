@@ -214,7 +214,6 @@ STRICT RULES:
   btn.disabled = false;
   btn.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg> वायरल Script, SEO & Tags बनाएं';
 }
-
 function toggleSpeakScript() {
   if (!('speechSynthesis' in window)) {
     alert('आपके ब्राउज़र में वॉइस फीचर सपोर्ट नहीं है।');
