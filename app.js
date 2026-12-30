@@ -1,6 +1,7 @@
 let selectedPlatform = 'YouTube Shorts';
 let currentLang = 'Hinglish';
 let lastRawText = '';
+let currentTrendRegion = 'India';
 
 const savedHistory = JSON.parse(localStorage.getItem('shortsai_history') || '[]');
 const userProfile = JSON.parse(localStorage.getItem('shortsai_profile') || '{"name":"Sahil Ghare","bio":"","youtube":"","instagram":"","avatar":""}');
@@ -16,6 +17,7 @@ const TAB_SUBTITLES = {
 window.addEventListener('DOMContentLoaded', () => {
   renderHistory();
   loadProfileUI();
+  fetchLiveTrends();
 });
 
 function toggleMenu() {
@@ -49,7 +51,11 @@ function changeLanguage(lang) {
 
 function useTopic(topic, category) {
   document.getElementById('topicInput').value = topic;
-  if (category) document.getElementById('categorySelect').value = category;
+  if (category) {
+    const sel = document.getElementById('categorySelect');
+    const exists = Array.from(sel.options).some(o => o.value === category);
+    if (exists) sel.value = category;
+  }
   switchTab('home');
 }
 
@@ -215,6 +221,70 @@ function copyScript() {
   navigator.clipboard.writeText(lastRawText).then(() => {
     alert('पूरी स्क्रिप्ट कॉपी हो गई!');
   });
+}
+
+// लाइव ट्रेंड्स राडार फंक्शन्स
+function setTrendRegion(region) {
+  currentTrendRegion = region;
+  const btnIn = document.getElementById('trend-india');
+  const btnGl = document.getElementById('trend-global');
+  if (btnIn && btnGl) {
+    btnIn.classList.toggle('active', region === 'India');
+    btnGl.classList.toggle('active', region === 'Global');
+  }
+  fetchLiveTrends();
+}
+
+async function fetchLiveTrends() {
+  const list = document.getElementById('trendsList');
+  const status = document.getElementById('trendsStatus');
+  const catEl = document.getElementById('trendCategorySelect');
+  const category = catEl ? catEl.value : 'All';
+
+  if (!list) return;
+  list.innerHTML = '';
+  if (status) status.innerText = 'आज के ट्रेंड्स लोड हो रहे हैं...';
+
+  const todayKey = `trends_${new Date().toISOString().split('T')[0]}_${currentTrendRegion}_${category}`;
+  const cached = localStorage.getItem(todayKey);
+  if (cached) {
+    renderTrendCards(JSON.parse(cached));
+    if (status) status.innerText = `Updated today • ${currentTrendRegion} • ${category}`;
+    return;
+  }
+
+  try {
+    const res = await fetch('/api/trends', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ region: currentTrendRegion, category })
+    });
+    const data = await res.json();
+
+    if (data.trends && data.trends.length) {
+      localStorage.setItem(todayKey, JSON.stringify(data.trends));
+      renderTrendCards(data.trends);
+      if (status) status.innerText = `Updated today • ${currentTrendRegion} • ${category}`;
+    } else {
+      if (status) status.innerText = data.error || 'अभी ट्रेंड्स लोड नहीं हो पाए।';
+    }
+  } catch (err) {
+    if (status) status.innerText = 'नेटवर्क एरर: दोबारा कोशिश करें।';
+  }
+}
+
+function renderTrendCards(items) {
+  const list = document.getElementById('trendsList');
+  list.innerHTML = items.map((item, i) => `
+    <div class="card glass trend-card">
+      <div class="meta-row">
+        <span class="${i % 2 === 0 ? 'tag-orange' : 'tag-pink'}">${item.rank || '#Trending'}</span>
+        <span class="muted-sm">${item.views || 'Trending Today'}</span>
+      </div>
+      <h3>${item.title}</h3>
+      <button onclick="useTopic('${String(item.title).replace(/'/g, "\\'")}', '${item.category || 'People and Blogs'}')" class="outline-btn">इस टॉपिक पर स्क्रिप्ट लिखें</button>
+    </div>
+  `).join('');
 }
 
 // प्रोफाइल बिल्डर फंक्शन्स
